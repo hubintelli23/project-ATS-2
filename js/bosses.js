@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.8.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
    js/bosses.js — 최상위 보스(신들의 화신체) · 즉사기 시스템
 
    즉사기 적용 범위
@@ -262,6 +262,5 @@ function buildBossSel(){
   for(const id in TOP_BOSSES){const d=ET[id],b=document.createElement('button');b.className='btn';b.innerHTML=`${TOP_BOSSES[id]}<small>${d.sub}</small>`;
     b.onclick=()=>{SFX.ui();show('bossSel',false);show('title',false);startBattle(id);};L.appendChild(b);}
 }
-$('mBoss').onclick=()=>{audioInit();SFX.ui();buildBossSel();show('bossSel',true);};
 $('bsClose').onclick=()=>{SFX.ui();show('bossSel',false);};
 Object.assign(BATTLE_NAMES,TOP_BOSSES);

@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.7.1
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
    assets/backgrounds.js — 배경 (대화 장면 + 전투 맵)
 
    새 배경 추가 방법
@@ -203,6 +203,36 @@ BACKGROUNDS.phasis={name:'파시스 강림',cfg:cfgOf({sky:['#4a1866','#0e0614']
   cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'phasis',dx:0,dz:-9,face:Math.PI/2}],
   build(o){return wasteBuild(o,true);}};
 
+
+/* ================= 애쉬카디아 — 찢어진 핏빛 하늘 (타아마트 강림, v0.9.0) ================= */
+BACKGROUNDS.ashcadia={name:'애쉬카디아 · 혼돈의 천공',cfg:cfgOf({sky:['#5a0a18','#0c0306'],fog:'#24070e',fogN:20,fogF:100,lightCol:'#ffb0b8',ambTop:'#6a2a34',ambBot:'#14060a'}),
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'tiamat',dx:0,dz:-9,face:Math.PI/2}],
+  build(o){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
+    const st=MESH.get('ash_st'+w+'_'+h,()=>{const g=GEO.merge(groundGeo(cx,cz,110,'#1c1216'));const r=PR(53);const R=Math.max(w,h)*.7+6;
+      for(let i=0;i<30;i++){const an=r()*Math.PI*2,d=R+r()*24,hh=6+r()*22;g.add(GEO.box(3+r()*5,hh,3+r()*5,r()<.5?'#2a1c22':'#221418').ry(r()*3).tr(cx+Math.cos(an)*d,hh/2-r()*3,cz+Math.sin(an)*d));}
+      for(let i=0;i<36;i++)g.add(GEO.box(.5+r()*1.6,.2+r()*.7,.5+r()*1.6,r()<.5?'#3a2a30':'#2e2026').ry(r()*3).tr(cx+(r()-.5)*w*.95,.15,cz+(r()-.5)*h*.95));
+      if(a)g.add(wallGeo(w,h,'#2e1a20'));return g;});
+    const gl=MESH.get('ash_gl'+w+'_'+h,()=>a?wallGlow(w,h,'#ff3a5a'):GEO.ring(.1,.2,4,'#000'));
+    const rift=MESH.get('ash_rift',()=>{const g=new Geo();const r=PR(9);let x=-30,y=0;for(let i=0;i<14;i++){const nx=x+4+r()*3,ny=(r()-.5)*8;g.add(GEO.box(Math.hypot(nx-x,ny-y),.5+r()*.8,.2,'#ffffff').rz(Math.atan2(ny-y,nx-x)).tr((x+nx)/2,(y+ny)/2,0));x=nx;y=ny;}return g;});
+    const m=motes(cx,cz,70,44,'#ff8a9a',1);
+    return{draw(t){R3.draw(st,mat(0,0,0));R3.draw(gl,mat(0,0,0),{mode:1});
+      R3.draw(rift,mat(cx,30,cz-70,0,1.4,1.4,1.4),{mode:2,tint:'#ff3a5a',a:.8});R3.draw(rift,mat(cx+8,26,cz-68,0,1,1,1,0,.4),{mode:2,tint:'#ffd0d8',a:.35});
+      for(let i=0;i<5;i++)R3.draw(FX.m.torus,mat(cx,28+i,cz-40,t*(.2+i*.05)*(i%2?1:-1),10+i*6,1,10+i*6,.3,0),{mode:2,tint:i%2?'#ff3a5a':'#7a0a20',a:.35});
+      m(t);}};}};
+/* ================= 소멸의 제단 — 회색 안개 (아누비스, v0.9.0) ================= */
+BACKGROUNDS.altar={name:'애쉬카디아 남부 · 소멸의 제단',cfg:cfgOf({sky:['#3a3c44','#0a0a0e'],fog:'#24262c',fogN:14,fogF:80,lightCol:'#d8dce8',ambTop:'#4a4e58',ambBot:'#101014'}),
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'anubis',dx:0,dz:-8,face:Math.PI/2}],
+  build(o){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
+    const st=MESH.get('alt_st'+w+'_'+h,()=>{const g=GEO.merge(groundGeo(cx,cz,110,'#1a1b20'),GEO.cyl(9,9.4,.25,40,'#24262c').tr(cx,.12,cz),GEO.ring(8,8.4,48,'#3a3c46').tr(cx,.26,cz));const r=PR(71);const R=Math.max(w,h)*.7+5;
+      for(let i=0;i<34;i++){const an=r()*Math.PI*2,d=R+r()*18,hh=3+r()*9;g.add(GEO.cyl(.2,.3,hh,6,'#16161c').rz((r()-.5)*.5).tr(cx+Math.cos(an)*d,hh/2,cz+Math.sin(an)*d));}
+      for(let i=0;i<8;i++){const an=i/8*Math.PI*2;g.add(GEO.box(.6,.5,2.4,'#2a2c34').ry(an).tr(cx+Math.cos(an)*6,.3,cz+Math.sin(an)*6));}
+      if(a)g.add(wallGeo(w,h,'#26272e'));return g;});
+    const gl=MESH.get('alt_gl'+w+'_'+h,()=>a?wallGlow(w,h,'#a8aec0'):GEO.ring(.1,.2,4,'#000'));
+    const m=motes(cx,cz,90,46,'#b8bccb',-1,.05);
+    return{draw(t){R3.draw(st,mat(0,0,0));R3.draw(gl,mat(0,0,0),{mode:1});
+      R3.draw(FX.m.edge,mat(cx,.3,cz,t*.1,8.2,1,8.2),{mode:2,tint:'#c8ccda',a:.4});
+      for(let i=0;i<3;i++)R3.draw(FX.m.torus,mat(cx,22+i*1.5,cz-30,t*.15*(i%2?1:-1),12+i*5,1,12+i*5,.2,0),{mode:2,tint:'#8a90a0',a:.25});
+      m(t);}};}};
 /* ================= 헤일로 보기 (마스터 모드) ================= */
 BACKGROUNDS.haloview={name:'헤일로 보기',cfg:cfgOf({sky:['#0c0820','#020106'],fog:'#05030c',fogN:30,fogF:120}),cast:[],
   cam:{pos:[20,2.4,28.5],tgt:[20,2.3,20]},

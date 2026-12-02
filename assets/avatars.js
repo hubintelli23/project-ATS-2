@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.7.1
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
    assets/avatars.js — 아바타 캐릭터 (주인공 · 아군 · 적 · 보스)
 
    새 캐릭터 추가 방법
@@ -145,6 +145,44 @@ AVATARS.contusus={name:'콘투수스',kind:'chop',shadow:.42, // 검은 머리+�
   build(){const R=humanoid({key:'contusus',skin:'#ecd6c8',hair:'#121014',hairTip:'#8a1a28',hairLong:.42,coat:'#1c1a1f',coat2:'#5a1824',pants:'#1a161a',tail:'#1c1a1f',neon:'#c43a4a',eye:'#e8b060',collar:'#1c1a1f',glove:'#2a1a1c',boots:'#141216'});equip(R,'blade','R');return R;}};
 AVATARS.tumultus={name:'투몰투스',kind:'spear',shadow:.42, // 검붉은 머리 · 붉은 롱코트 · 검은 상의 · 갈색 부츠
   build(){const R=humanoid({key:'tumultus',skin:'#f2dcd2',hair:'#141016',streak:'#d0203a',hairLong:.46,coat:'#7a1420',coat2:'#141216',pants:'#151316',tail:'#6a1420',neon:'#ff4a5a',eye:'#ff5a7a',sleeve:'#7a1420',glove:'#f2dcd2',boots:'#5a3a26'});equip(R,'spear','R');return R;}};
+
+/* ================= 최상위 보스 · 신들의 화신체 (v0.9.0) ================= */
+/* 카오스 - 타아마트 (테흠의 화신체): 정제된 차가운 인간형, 백옥 피부, 핏빛 인과의 창을 등 뒤에 띄운다 */
+AVATARS.tiamat={name:'카오스 - 타아마트',kind:'cast',shadow:.6,
+  build(){
+    const R=humanoid({key:'tiamat',skin:'#fbf3f3',hair:'#f4eef0',streak:'#ff2a4a',hairLong:.8,coat:'#f6eef0',coat2:'#8a0f22',pants:'#3a0810',tail:'#efe4e6',skirt:1,eye:'#ff2a4a',neon:'#ff3a5a',sleeve:'#f6eef0',glove:'#2a0a10',scale:1.22});
+    R.spears=[];for(let i=0;i<12;i++){const n=addTo(R.torso,Node(MESH.get('av_tia_sp',()=>GEO.merge(GEO.cone(.035,1.1,5,'#ff2a4a').rx(Math.PI).tr(0,-.55,0),GEO.box(.012,.5,.012,'#ffd0d8').tr(0,.2,0))),{mode:1,tint:hex('#ff3a5a').slice()}));n.k=i;R.spears.push(n);}
+    R.halo=addTo(R.head,Node(MESH.get('av_tia_halo',()=>{const g=GEO.torus(.26,.014,28,6,'#ffffff');for(let i=0;i<8;i++)g.add(GEO.box(.012,.12,.012,'#ffffff').tr(0,.32,0).rz(i/8*Math.PI*2));return g;}),{mode:1,tint:hex('#ff3a5a').slice()}),[0,.45,-.06],[.25,0,0]);
+    return R;},
+  anim(R,s){const t=s.t||0;animHuman(R,Object.assign({},s,{float:.7+Math.sin(t*1.6)*.15}),'cast');
+    const open=s.pose==='cast'||s.pose==='atk'?1:0;
+    for(const n of R.spears){const a=n.k/12*Math.PI*2+t*.4,r=.75+.25*open;n.p=[Math.cos(a)*r,.55+Math.sin(a)*r*.6,-.35];n.r=[0,0,a+Math.PI/2];}
+    R.halo.r[2]=t*.7;},
+};
+/* 심연체 (타아마트 소환) */
+AVATARS.abyss={name:'심연체',kind:'beast',shadow:.4,anim:animBeast,
+  build(){return beast({key:'abyss',col:'#3a0a18',spike:'#ff4a6a',leg:'#24060e',claw:'#ff8a9a',eye:'#ffe0e6'});}};
+/* 아포칼립스 - 아누비스 (아바돈의 화신체): 흑색 로브, 늑대 가면, 사신의 낫, 흑색 사슬 */
+AVATARS.anubis={name:'아포칼립스 - 아누비스',kind:'great',heavy:'slam',shadow:.65,
+  build(){
+    const R=humanoid({key:'anubis',skin:'#cfd2da',hair:'#0c0c10',hairLong:.3,coat:'#0e0e12',coat2:'#2a2c34',pants:'#0a0a0e',tail:'#0e0e12',skirt:1,eye:'#ff2a3a',neon:'#8a90a0',sleeve:'#121216',glove:'#1a1a20',bulk:1.08,scale:1.24});
+    // 늑대 가면 (주둥이 + 귀)
+    R.mask=addTo(R.head,Node(MESH.get('av_anu_mask',()=>GEO.merge(GEO.box(.2,.12,.16,'#1a1a20').tr(0,.15,.12),GEO.cone(.07,.16,4,'#1a1a20').rx(Math.PI/2).tr(0,.13,.24),
+      GEO.cone(.05,.18,4,'#1a1a20').tr(.08,.36,0),GEO.cone(.05,.18,4,'#1a1a20').tr(-.08,.36,0),GEO.box(.16,.012,.01,'#c8ccda').tr(0,.19,.205)))));
+    R.chains=[];for(let i=0;i<6;i++){const n=addTo(R.torso,Node(MESH.get('av_anu_ch',()=>{const g=new Geo();for(let j=0;j<7;j++)g.add(GEO.torus(.05,.012,8,4,'#4a4e5a').ry(j%2?Math.PI/2:0).tr(0,-j*.09,0));return g;})));n.k=i;R.chains.push(n);}
+    equip(R,'anubisScythe','R');return R;},
+  anim(R,s){animHuman(R,s,s.pose==='heavy'?'great':(R.kind||'great'));const t=s.t||0;
+    for(const n of R.chains){const a=n.k/6*Math.PI*2+t*.6;n.p=[Math.cos(a)*.3,.3,Math.sin(a)*.18-.12];n.r=[Math.sin(t*2+n.k)*.4,0,Math.cos(a)*.6];}},
+};
+/* 흑색 사슬 말뚝 (소멸의 제단) */
+AVATARS.chainpost={name:'흑색 사슬 말뚝',kind:'beast',shadow:.5,
+  build(){const R={weapons:[]};R.root=Node();R.body=addTo(R.root,Node());
+    R.post=addTo(R.body,Node(MESH.get('av_cpost',()=>{const g=GEO.merge(GEO.cyl(.22,.3,2.4,6,'#1a1a20').tr(0,1.2,0),GEO.cone(.3,.5,6,'#2a2c34').tr(0,2.6,0));
+      for(let j=0;j<12;j++)g.add(GEO.torus(.12,.025,8,4,'#4a4e5a').ry(j%2?Math.PI/2:0).tr(.35*Math.cos(j*.5),.2+j*.18,.35*Math.sin(j*.5)));return g;})));
+    addTo(R.post,Node(MESH.get('av_cpost_g',()=>GEO.box(.05,1.8,.05,'#ffffff').tr(0,1.2,.24)),{mode:1,tint:hex('#c8ccda').slice()}));
+    return R;},
+  anim(R,s){R.post.r=[0,(s.t||0)*.3,0];},
+};
 /* ================= 관찰자 (컷신용) ================= */
 AVATARS.karo={name:'카로',kind:'cast',shadow:.4,build(){return humanoid({key:'karo',skin:'#1a1420',hair:'#0c0910',hairLong:.4,coat:'#120d18',pants:'#0a070d',tail:'#120d18',skirt:1,eye:'#d08cff'});}};
 AVATARS.osa={name:'오사',kind:'cast',shadow:.45,build(){return humanoid({key:'osa',skin:'#1a1420',hair:'#0c0910',coat:'#120d18',pants:'#0a070d',eye:'#b07cff',bulk:1.2,scale:1.1});}};

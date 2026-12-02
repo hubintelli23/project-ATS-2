@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.7.1
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
    assets/images.js — 이미지 목록 (인물 일러스트 · 무기 · 문양)
 
    새 이미지 추가 방법
@@ -116,7 +116,8 @@ const IMAGES={
     anabiosi:{name:'아나비오시 문양',file:'icons/anabiosi.webp'},
     arche:{name:'아르케 문양',file:'icons/arche.webp'},
     voidshard:{name:'공허의 파편 문양',file:'icons/voidshard.webp'},
-    fusion:{name:'흡융',file:'icons/fusion.webp'},
+    void:{name:'태초의 공허',file:'icons/void.webp',sub:'이든의 권능'},
+    fusion:{name:'흡융',file:'icons/fusion.webp',sub:'네시스의 권능'},
     pride:{name:'교만',file:'icons/pride.webp'},
     joy:{name:'기쁨',file:'icons/joy.webp'},
     fear:{name:'두려움',file:'icons/fear.webp'},

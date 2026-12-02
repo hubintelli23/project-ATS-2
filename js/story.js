@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.8.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
    js/story.js — 등장인물, 대본, 대화 진행, 대화 장면(3D 무대)
 
    대본(RAW) 줄 형식
@@ -353,12 +353,13 @@ function masterUI(){
 function masterRefresh(){ // 버튼·배지 표시 갱신
   show('bChapSkip',M('skip'));show('bWin',M('skip')&&GS.mode==='battle');
   show('mBadge',SAVE.master.on&&GS.mode!=='title');
+  show('mMaster',SAVE.master.on);show('pMaster',SAVE.master.on); // 마스터 모드가 꺼져 있으면 마스터 UI를 숨긴다
 }
 function openMaster(){masterUI();show('master',true);}
 /* F2 / ` : 마스터 모드 켜기·끄기 */
 function toggleMasterMode(){
   SAVE.master.on=!SAVE.master.on;persist();SFX.ui();
-  if(!$('master').classList.contains('hide'))masterUI();else masterRefresh();
+  if(!$('master').classList.contains('hide'))masterUI();masterRefresh();
   if(!$('chap').classList.contains('hide'))buildChap();
   toast('마스터 모드 '+(SAVE.master.on?'켜짐':'꺼짐'));
 }
@@ -402,6 +403,9 @@ function finish(){GS.mode='fin';GS.bg='title';hideDialog();show('fin',true);SFX.
 
 /* ---------------- title / chapter menu ---------------- */
 $('verT').textContent='체험판 '+VERSION;$('verF').textContent=VERSION;
+masterRefresh();
+/* 휴대폰: 키보드가 없으므로 타이틀의 버전 글자를 2초 안에 5번 누르면 마스터 모드 켜기·끄기 (F2 · ` 와 같음) */
+(()=>{let n=0,t0=0;$('verT').addEventListener('click',()=>{const t=performance.now();if(t-t0>2000)n=0;t0=t;if(++n>=5){n=0;toggleMasterMode();toast(SAVE.master.on?'마스터 모드 켜짐':'마스터 모드 꺼짐');}});})();
 $('mNew').onclick=()=>{audioInit();SFX.ui();startChapter(0);};
 $('mChap').onclick=()=>{audioInit();SFX.ui();buildChap();show('chap',true);};
 $('chapBack').onclick=()=>{SFX.ui();show('chap',false);};
@@ -413,7 +417,7 @@ function buildChap(){
     b.innerHTML=`<span>${c.n} — ${c.t}</span><small>${lock?'🔒 이전 막을 끝내면 열려요':c.d}</small>`;
     b.onclick=()=>{SFX.ui();startChapter(i);};L.appendChild(b);});
 }
-function toTitle(){
+function toTitle(){if(typeof endPractice==='function')endPractice();
   ['fin','pause','over','result','hud','ctrl','pauseB','chap','card','map','interact','master','bWin','mBadge','stand','cg','gallery','bossSel','db'].forEach(i=>show(i,false));standClear();GS.map=false;hideDialog();releaseLock();
   B=null;GS.mode='title';GS.bg='title';GS.paused=false;show('title',true);FX.clear();
 }
