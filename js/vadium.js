@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.8
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.9
    js/vadium.js — 바디움의 에고 웨폰 전투 키트 (이든 · 네시스)
 
    이든 · 네시스 모두 X 키로 들고 있는 무기를 차례로 바꾼다 (X + 숫자 1~7 = 바로):
@@ -108,7 +108,7 @@ const EMO_ULT={
   pride:{n:'오만한 폭풍 왕좌',bark:'내 앞에 무릎 꿇어라.',d:'폭풍 왕좌가 적을 끌어모아 찢고, 6초간 받는 피해 +50%'},
 };
 function heldEmo(k){const o=EMO_WEAPONS[P.held[k]];return o?o.emo:null;}
-function ultName(k){if(P.held[k]==='arche')return ARCHE.ult;const e=heldEmo(k);return e?EMO_ULT[e].n:CH[k].ult.n;}
+function ultName(k){if(SING_IDS.includes(P.held[k]))return SING[k].ult;const e=heldEmo(k);return e?EMO_ULT[e].n:CH[k].ult.n;}
 function emoUltStart(k,emo){
   const c=EMO_INFO[emo].col;B.ucine={who:k,t:0,dur:1.0,face:P.face,emo,name:EMO_ULT[emo].n};P.iT=Math.max(P.iT,1.6);setPose('cast',1);
   SFX.boss();flash(c,.3);B.stats.ults=(B.stats.ults||0)+1;emblemPop(emo,c,1.1);

@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.8
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.9
    js/practice.js — 연습장
 
    주인공 무기
@@ -36,14 +36,14 @@ function startPractice(){PRAC.on=true;document.body.classList.add('prac');startB
 function endPractice(){PRAC.on=false;show('prac',false);document.body.classList.remove('prac');CH.eden.weapons=DEF_WEAPONS.eden.slice();CH.nesis.weapons=DEF_WEAPONS.nesis.slice();}
 /* 손 무기 · 등(호출) 파트너 바꾸기 (연습장) — 전투 중에는 X 키로 차례로 바뀐다 */
 function applyLoadout(k,held,back){
-  if(!CH[k].arsenal.includes(held))held=CH[k].arsenal[0];
+  if(!arsenalOf(k).includes(held))held=arsenalOf(k)[0];
   if(!CH[k].weapons.includes(back)||back===held)back=CH[k].weapons.find(w=>w!==held);
   B.egos=B.egos.filter(g=>g.owner!==k); // 날아가던 호출 취소
-  P.held[k]=held;P.back[k]=back;setHeld(P.rig[k],held,back);
+  P.held[k]=held;P.back[k]=back;setHeld(P.rig[k],held,backFor(k,held));
   PRAC.load[k]=[held,back];P.cdE[k]=0;P.cdZ[k]=0;if(P.active===k)P.combo=0;updateHudStatic();
 }
 function weaponOptions(k,sel,slot){
-  const L=slot?CH[k].weapons:CH[k].arsenal;
+  const L=slot?CH[k].weapons:arsenalOf(k);
   return L.map(id=>{const o=EMO_WEAPONS[id];return `<option value="${id}"${id===sel?' selected':''}>${WEAPONS[id].name}${o?' ('+EMO_INFO[o.emo].n+'의 바디움)':''}</option>`;}).join('');
 }
 const PRAC_FOES=[['dummy1','허수아비 1'],['dummy3','허수아비 3'],['mob','적 무리'],['brute','금속 외피 거구'],['phasis','상위 보스 · 파시스'],['clear','상대 모두 지우기']];

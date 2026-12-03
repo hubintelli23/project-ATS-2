@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.8
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.9
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -70,7 +70,7 @@ function startBattle(id){
   B.envDef=BACKGROUNDS[def.arena];B.env=B.envDef.build({w:def.w*S,h:def.h*S,arena:true});B.cfg=B.envDef.cfg;
   FX.clear();
   P=newPlayer(def.w/2,def.h*0.62);
-  for(const k of ['eden','nesis']){equipPair(P.rig[k],CH[k].arsenal,P.held[k]);setHeld(P.rig[k],P.held[k],P.back[k]);} // 바꿔 들 무기 모두 준비
+  for(const k of ['eden','nesis']){equipPair(P.rig[k],CH[k].arsenal.concat(SING[k].id),P.held[k]);setHeld(P.rig[k],P.held[k],P.back[k]);} // 바꿔 들 무기 모두 준비
   def.allies.forEach((n,i)=>{const a=ALLY_DEF[n];B.allies.push({name:n,c:a.c,r:a.r,maxhp:a.hp,hp:a.hp,x:def.w/2+(i-1)*70,y:def.h*0.7,atkCd:rand(0,1),down:0,face:-PI/2,swing:0,rig:makeAvatar(a.av),px:0,py:0,mv:0});});
   if(def.core){B.core={x:def.w/2,y:def.h*0.76,r:38,hp:1000,maxhp:1000,flash:0};P.y=def.h*0.45;B.gen=PROPS.generator.build();}
   if(def.bosses)def.bosses.forEach((b,i)=>{const e=spawn(b,def.w/2+(def.bosses.length>1?(i?160:-160):0),def.h*0.28);B.bossIds.push(e);});
@@ -239,17 +239,18 @@ function updatePlayer(dt){
   if(inp.qP&&P.cdQ[P.active]<=0&&P.dashT<=0)doSkillQ();
   if(inp.eP&&P.cdE[P.active]<=0&&P.dashT<=0)doSkillE();
   if(inp.tagP&&P.tagCd<=0&&P.hp[o]>0)doTag(false);
-  const canHold=id=>id&&id!==heldOf(P.active)&&!(B.arche&&P.active==='eden')&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active&&g.id===id); // 호출로 나가 있는 무기로는 못 바꾼다
+  const canHold=id=>id&&id!==heldOf(P.active)&&!singOn(P.active)&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active&&g.id===id); // 호출로 나가 있는 무기로는 못 바꾼다
   if(inp.swapP&&canHold(nextWeapon(P.active)))doSwap();
-  if(inp.pickW>=0){const id=CH[P.active].arsenal[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
+  if(inp.pickW>=0){const id=arsenalOf(P.active)[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
   wqUpdate();
   if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
   if(inp.rCancel){inp.rCancel=false;P.rHold=-1;}
-  if(inp.archeP){inp.archeP=false;startArche();} // R + X: 공허 개방 (js/arche.js)
+  if(inp.archeP){inp.archeP=false;startSing();} // R + X: 싱귤리스 개방 (js/singulis.js)
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
-  if(inp.rDown&&P.rHold>=0){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;if(P.link>=100)doLink();else ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);}}
-  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5&&P.link>=100){P.rHold=-1;doLink();}if(P.rHold>=0&&B.arche&&P.active==='eden'){P.rHold=-1;archeFinish();}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
+  // 공허 개방이 가능하면 R을 누르는 동안엔 링크 0을 쏘지 않고 뗄 때 판정 (R을 누른 채 X를 누를 시간)
+  if(inp.rDown&&P.rHold>=0&&!singReady()){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;if(P.link>=100)doLink();else ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);}}
+  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5&&P.link>=100){P.rHold=-1;doLink();}if(P.rHold>=0&&singOn(P.active)){P.rHold=-1;singFinish(P.active);}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
 }
 function aimFace(range){const tg=nearestEnemy(P.x,P.y,range||230);if(tg)P.face=angTo(P,tg);else if(P.moving<.1)P.face=B.camYaw;return tg;}
 /* 범위 공격 공통: (x,y) 중심 반지름 r. arc(라디안)를 주면 face 방향 부채꼴만, o.kb는 바깥쪽 넉백 */
@@ -293,7 +294,7 @@ function doAttack(){
   if(k.fin==='wave'||k.fin==='gust')B.pb.push({x:P.x,y:P.y,vx:Math.cos(P.face)*520,vy:Math.sin(P.face)*520,r:26,dmg:14,life:.55,pierce:1,hit:new Set(),col,k:'wave',ang:P.face,purple:k.fin==='gust',green:k.fin==='wave'&&heldOf(P.active)==='eruptio'});
   if(k.fin==='pierce'){lineHit(P.x,P.y,P.face,220,46,14,{kb:80,col});FX.beam([P.x*S,1.1,P.y*S],[(P.x+Math.cos(P.face)*220)*S,1.1,(P.y+Math.sin(P.face)*220)*S],.12,'#ffffff',.9);}
   if(K.emo&&k.fin)emoFinisher(k,K); // 바디움 무기 3타 (js/vadium.js)
-  if(k.fin==='arche')archeFin(); // 아르케 3타 (js/arche.js)
+  if(k.fin==='sing')singFin(); // 아르케 · 아나비오시 3타 (js/singulis.js)
   P.active==='eden'?SFX.slashE():SFX.slashN();
   P.combo=(P.combo+1)%3;
 }
@@ -306,8 +307,10 @@ function lineHit(x,y,ang,len,w,dmg,o){
 }
 /* ---------- 무기 전환 (X · 마우스 휠) ---------- */
 /* X: 무기 차례로 바꾸기 — 파트너 무기를 들면 다른 파트너가 등으로, 바디움 무기를 들 때는 등의 파트너가 그대로 */
-function nextWeapon(k){const L=CH[k].arsenal;return L[(L.indexOf(P.held[k])+1)%L.length];}
-function holdWeapon(k,nw){const W=CH[k].weapons;P.held[k]=nw;if(W.includes(nw))P.back[k]=W.find(w=>w!==nw);setHeld(P.rig[k],nw,P.back[k]);}
+/* 바꿔 들 수 있는 무기 목록 — 마스터 모드면 싱귤리스(이든 아르케 · 네시스 아나비오시)가 8번으로 추가된다 */
+function arsenalOf(k){return SAVE.master.on?CH[k].arsenal.concat(SING[k].id):CH[k].arsenal;}
+function nextWeapon(k){const L=arsenalOf(k);return L[(L.indexOf(P.held[k])+1)%L.length];}
+function holdWeapon(k,nw){const W=CH[k].weapons;P.held[k]=nw;if(W.includes(nw))P.back[k]=W.find(w=>w!==nw);setHeld(P.rig[k],nw,backFor(k,nw));}
 function doSwap(to){
   const k=P.active,nw=to||nextWeapon(k);P.swCd=.5;P.combo=0;
   holdWeapon(k,nw);updateHudStatic();if(B.tut)B.tut.sw++;
@@ -317,14 +320,14 @@ function doSwap(to){
 /* 무기 빠른 선택 창 — PC: X를 누르고 있으면 뜨고 숫자로 고른다 · 휴대폰: 무기 버튼을 길게 누르면 뜨고 눌러 고른다 */
 function wqBuild(){
   const k=P.active,el=$('wq');let h='';
-  CH[k].arsenal.forEach((id,i)=>{const o=typeof EMO_WEAPONS!=='undefined'&&EMO_WEAPONS[id],col=KIT[id].col,it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon];
-    h+=`<button class="wqi${id===heldOf(k)?' on':''}${id===backOf(k)?' bk':''}" data-i="${i}" style="--c:${col}"><span class="wqk">${i+1}</span>${it?`<i style="background-image:url(${imgSrc(it.file)})"></i>`:''}<b>${WEAPONS[id].name}</b><small>${o?EMO_INFO[o.emo].n:id===backOf(k)?'등 · 호출':'파트너'}</small></button>`;});
+  arsenalOf(k).forEach((id,i)=>{const o=typeof EMO_WEAPONS!=='undefined'&&EMO_WEAPONS[id],col=KIT[id].col,it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon];
+    h+=`<button class="wqi${id===heldOf(k)?' on':''}${id===backOf(k)?' bk':''}" data-i="${i}" style="--c:${col}"><span class="wqk">${i+1}</span>${it?`<i style="background-image:url(${imgSrc(it.file)})"></i>`:''}<b>${WEAPONS[id].name}</b><small>${o?EMO_INFO[o.emo].n:SING_IDS.includes(id)?'싱귤리스 · 마스터':id===backOf(k)?'등 · 호출':'파트너'}</small></button>`;});
   el.innerHTML=h;el.dataset.k=k+heldOf(k)+backOf(k);
   el.querySelectorAll('.wqi').forEach(b=>b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();inp.pickW=+b.dataset.i;inp.wqOpen=false;});
 }
 document.addEventListener('pointerdown',e=>{if(inp.wqOpen&&!e.target.closest('#wq,#bSwap'))inp.wqOpen=false;},true); // 바깥을 누르면 닫기
 function wqUpdate(){
-  setC($('bArche'),'hide',!archeReady()); // 휴대폰 '공허 개방' 버튼
+  setC($('bArche'),'hide',!singReady());setT($('bArN'),SING[P.active].open);setT($('bArS'),WEAPONS[SING[P.active].id].name); // 휴대폰 개방 버튼
   const now=performance.now(),el=$('wq');
   if(inp.swHeld&&!inp.swLong&&now-inp.swT0>350){inp.swLong=true;inp.wqOpen=true;} // 휴대폰 길게 누르기
   const open=(inp.xDown&&now-inp.xT0>160)||inp.wqOpen;
@@ -476,7 +479,7 @@ function doSkillQ(){
 function doSkillE(){
   const who=P.active,w=heldOf(who);P.cdE[who]=KIT[w].e.cd;if(B.tut)B.tut.sk++;addUlt(4);setPose('cast',.35);
   if(KIT[w].emo){emoSkillE(w);return;} // 바디움 무기 E (js/vadium.js)
-  if(w==='arche'){archeSkillE();return;} // 아르케 E (js/arche.js)
+  if(SING_IDS.includes(w)){singSkillE();return;} // 아르케 · 아나비오시 E (js/singulis.js)
   if(w==='sentia'){ // 센티아 뇌격: 최대 5체 연쇄 번개 + 경직
     const first=aimFace(320);let src=P;const done=new Set();let n=0;
     if(first){let cur=first;while(cur&&n<5){done.add(cur);FX.bolt(src.x*S,1.3,src.y*S,cur.x*S,1.1,cur.y*S,'#7fdcff',.3);
@@ -528,9 +531,10 @@ function addLink(v){P.link=Math.min(100,P.link+v);}
 function addUlt(v){const k=P.active,was=P.ult[k];P.ult[k]=Math.min(100,P.ult[k]+v);
   if(was<100&&P.ult[k]>=100){emblemPop(k==='eden'?'void':'fusion',k==='eden'?'#b48cff':'#9fdcff',.8);ftxt(P.x,P.y-30,'권능 집중','#7fd4ff',0,2.4);FX.burst(P.x*S,1.2,P.y*S,14,'#7fd4ff',3,.5,.06);}}
 /* 권능 집중 — 궁극기 게이지가 가득 찼거나 궁극기·링크 중일 때 옷의 파란 선이 빛난다 */
-function powerOn(k){return !!((k==='eden'&&B.arche)||P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
+function powerOn(k){return !!(singOn(k)||P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
 function doUlt(){
   const k=P.active;P.ult[k]=0;if(B.tut)B.tut.ult++;
+  if(SING_IDS.includes(P.held[k])){singStrike(k);return;} // 싱귤리스를 들고 있으면 마무리 기술 (js/singulis.js)
   const emo=heldEmo(k);if(emo){emoUltStart(k,emo);return;} // 바디움 무기 = 감정 궁극기 (js/vadium.js)
   B.ucine={who:k,t:0,dur:1.0,face:P.face};P.iT=Math.max(P.iT,1.6);setPose('cast',1);
   SFX.boss();flash(k==='eden'?'#b48cff':'#cfe9ff',.3);B.stats.ults=(B.stats.ults||0)+1;
@@ -547,7 +551,7 @@ function ultFire(k){
   B.shake=Math.max(B.shake,.35);
 }
 function updateUlt(rdt,dt){
-  updateVadFx(dt,B.t);updateArche(dt);
+  updateVadFx(dt,B.t);updateSing(dt);
   if(B.ucine){B.ucine.t+=rdt;if(B.ucine.t>=B.ucine.dur){const k=B.ucine.who,emo=B.ucine.emo;B.ucine=null;if(emo)emoUltFire(k,emo);else ultFire(k);}}
   const h=B.bigHalo;if(!h)return;h.t+=dt;
   if(h.key==='eden'){
@@ -938,7 +942,7 @@ function render3D(rdt){
   for(const k of ['eden','nesis'])setRigPower(P.rig[k],powerOn(k),t);
   R3.begin(B.cfg);
   drawSky(B.def.arena,B.cfg);
-  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);drawVadFx(t);drawArche(t);drawHitbox(t);
+  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);drawVadFx(t);drawSing(t);drawHitbox(t);
   if(B.core)B.gen.draw(B.core.x*S,B.core.y*S,t,B.core.hp/B.core.maxhp,B.core.flash>0);
   for(const h of B.haz){const o={r:(h.r||0)*S,r2:(h.r2||0)*S,arc:h.arc,ang:h.ang,len:(h.len||0)*S,w:(h.w||0)*S};
     FX.decal(h.k,h.x*S,h.y*S,o,h.t>0?1-h.t/h.t0:1,'#ff3c5a',h.t<=0);}
