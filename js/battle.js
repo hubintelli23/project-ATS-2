@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.5
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -60,7 +60,6 @@ function newPlayer(x,y){
     held:{eden:'sentia',nesis:'eruptio'},back:{eden:'sensus',nesis:'klausroom'},cdZ:{eden:0,nesis:0},swCd:0,ult:{eden:0,nesis:0},rHold:-1,
     holdT:-1,atkBuf:0,pend:[],pose:null,poseT:0,poseD:1,mvx:0,mvy:0,moving:0,hz:0,vz:0,airPress:false,airAtkUsed:false,plunge:false,landShock:false,
     rig:{eden:makeAvatar('eden'),nesis:makeAvatar('nesis')}};
-  for(const k of ['eden','nesis']){equipPair(P.rig[k],CH[k].arsenal,P.held[k]);setHeld(P.rig[k],P.held[k],P.back[k]);}
 }
 function startBattle(id){
   const def=BATTLES[id];
@@ -71,6 +70,7 @@ function startBattle(id){
   B.envDef=BACKGROUNDS[def.arena];B.env=B.envDef.build({w:def.w*S,h:def.h*S,arena:true});B.cfg=B.envDef.cfg;
   FX.clear();
   P=newPlayer(def.w/2,def.h*0.62);
+  for(const k of ['eden','nesis']){equipPair(P.rig[k],CH[k].arsenal,P.held[k]);setHeld(P.rig[k],P.held[k],P.back[k]);} // 바꿔 들 무기 모두 준비
   def.allies.forEach((n,i)=>{const a=ALLY_DEF[n];B.allies.push({name:n,c:a.c,r:a.r,maxhp:a.hp,hp:a.hp,x:def.w/2+(i-1)*70,y:def.h*0.7,atkCd:rand(0,1),down:0,face:-PI/2,swing:0,rig:makeAvatar(a.av),px:0,py:0,mv:0});});
   if(def.core){B.core={x:def.w/2,y:def.h*0.76,r:38,hp:1000,maxhp:1000,flash:0};P.y=def.h*0.45;B.gen=PROPS.generator.build();}
   if(def.bosses)def.bosses.forEach((b,i)=>{const e=spawn(b,def.w/2+(def.bosses.length>1?(i?160:-160):0),def.h*0.28);B.bossIds.push(e);});
