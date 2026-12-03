@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.5
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.9.5';
+const VERSION='v0.9.6';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -36,8 +36,9 @@ const SAVE={unlocked:0,snd:true,sens:1,ui:'auto',gfx:'auto',master:null};
 try{const s=JSON.parse(localStorage.getItem('as0s2_save')||'{}');Object.assign(SAVE,s);}catch(e){}
 /* 마스터 모드 (테스트·감상용): on 이 켜져 있을 때만 각 항목이 적용된다 */
 SAVE.master=Object.assign({on:false,skip:true,nocd:true,god:false,link:false,dmg:false,unlock:true},SAVE.master||{});
-const MASTER_OPTS=[['skip','스토리·전투 건너뛰기 버튼'],['nocd','쿨타임 제거 (스킬·교대·회피·대쉬)'],['god','무적 (방어막 발생기 포함)'],['link','링크·궁극기 게이지 무한'],['dmg','공격력 10배'],['unlock','모든 막 열기']];
-function M(k){return (typeof PRAC!=='undefined'&&PRAC.on&&!!PRAC.opt[k])||(SAVE.master.on&&!!SAVE.master[k]);} // 연습장 제한 해제 포함
+const MASTER_OPTS=[['skip','스토리·전투 건너뛰기 버튼'],['nocd','쿨타임 제거 (스킬·호출·교대·회피·대쉬)'],['ultinf','궁극기 게이지 항상 가득'],['linkinf','링크 게이지 항상 가득'],['hitbox','타격 범위 보기'],['god','무적 (방어막 발생기 포함)'],['dmg','공격력 10배'],['unlock','모든 막 열기']];
+function M(k){if(k==='link')return false; // v0.9.6: 궁극기·링크 따로 (ultinf · linkinf)
+return (typeof PRAC!=='undefined'&&PRAC.on&&!!PRAC.opt[k])||(SAVE.master.on&&!!SAVE.master[k]);} // 연습장 제한 해제 포함
 
 /* ---------------- 그래픽 해상도 (휴대폰 최적화) ----------------
    자동: 프레임이 느리면 3D 화면 해상도를 낮추고, 여유가 생기면 다시 올린다. 글자·UI는 그대로 선명하다. */

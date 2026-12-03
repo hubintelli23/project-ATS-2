@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.5
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
    js/story.js — 등장인물, 대본, 대화 진행, 대화 장면(3D 무대)
 
    대본(RAW) 줄 형식
@@ -345,6 +345,10 @@ function masterUI(){
   const O=$('mOpts');O.innerHTML='';
   for(const [k,label] of MASTER_OPTS){const b=document.createElement('button');b.className='tg'+(m[k]?' on':'');b.textContent=label;
     b.onclick=()=>{m[k]=!m[k];persist();SFX.ui();masterUI();};O.appendChild(b);}
+  const F=document.createElement('div');F.className='mfill';  // 한 번 채우기 (전투 중)
+  for(const [n,fn] of [['궁극기 게이지 채우기',()=>{P.ult.eden=P.ult.nesis=100;}],['링크 게이지 채우기',()=>{P.link=100;}]]){const b=document.createElement('button');b.className='sbtn';b.textContent=n;
+    b.disabled=!m.on||!(typeof B!=='undefined'&&B);b.onclick=()=>{if(!B||!P)return;fn();SFX.ui();toast(n+' 완료');};F.appendChild(b);}
+  O.appendChild(F);
   const J=$('mJump');J.innerHTML='';
   for(const id in BATTLE_NAMES){const b=document.createElement('button');b.className='sbtn';b.textContent=BATTLE_NAMES[id];b.disabled=!m.on;
     b.onclick=()=>{SFX.ui();jumpToBattle(id);};J.appendChild(b);}

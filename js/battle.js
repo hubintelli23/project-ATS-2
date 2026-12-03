@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.5
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -14,7 +14,7 @@ const CH={
   eden:{name:'이든',title:'대행자',maxhp:520,spd:255,col:'#b49bff',weapons:['sentia','sensus'],arsenal:['sentia','sensus','ignis','terror','zelida','luminas','ventus'], // X: 차례로 바꿔 들기 (js/vadium.js)
     q:{n:'공허',full:'태초의 공허',cd:9},heavy:'센수스 회전베기',
     ult:{n:'공허 궤도',desc:'헤일로가 전장 위에서 펼쳐져 적을 끌어당기고 삼킨 뒤 붕괴시킨다'}},
-  nesis:{name:'네시스',title:'집행자',maxhp:600,spd:238,col:'#9fdcff',weapons:['eruptio','klausroom'],arsenal:['eruptio','klausroom'],
+  nesis:{name:'네시스',title:'집행자',maxhp:600,spd:238,col:'#9fdcff',weapons:['eruptio','klausroom'],arsenal:['eruptio','klausroom','ignis','terror','zelida','luminas','ventus'],
     q:{n:'흡융',full:'흡융',cd:10},heavy:'대검 내려찍기',
     ult:{n:'융합 나선',desc:'다섯 융합 고리가 퍼졌다가 중심으로 수렴하며 적의 힘을 흡수하고 아군을 회복시킨다'}},
 };
@@ -251,7 +251,20 @@ function updatePlayer(dt){
 }
 function aimFace(range){const tg=nearestEnemy(P.x,P.y,range||230);if(tg)P.face=angTo(P,tg);else if(P.moving<.1)P.face=B.camYaw;return tg;}
 /* 범위 공격 공통: (x,y) 중심 반지름 r. arc(라디안)를 주면 face 방향 부채꼴만, o.kb는 바깥쪽 넉백 */
+/* 타격 범위 보기 (마스터 모드) — 플레이어 공격이 판정한 범위를 잠깐 그린다 */
+function hbPush(h){if(!M('hitbox')||!B)return;h.t0=B.t;(B.hbx=B.hbx||[]).push(h);}
+function drawHitbox(t){
+  if(!M('hitbox'))return;const now=B.t;B.hbx=(B.hbx||[]).filter(h=>now-h.t0<.5);
+  for(const h of B.hbx){const a=.4*(1-(now-h.t0)/.5),c=h.col||'#ff3a3a',x=h.x*S,z=h.y*S;
+    if(h.k==='line')R3.draw(FX.m.rect,mat(x,.06,z,-h.ang,h.len*S,1,h.w*S*2),{mode:1,tint:c,a});
+    else if(h.k==='sec')R3.draw(FX.sectorMesh(0,1,h.arc),mat(x,.06,z,-h.ang,h.r*S,1,h.r*S),{mode:1,tint:c,a});
+    else{R3.draw(FX.m.disc,mat(x,.06,z,0,h.r*S,1,h.r*S),{mode:1,tint:c,a:a*.7});R3.draw(FX.m.edge,mat(x,.07,z,0,h.r*S,1,h.r*S),{mode:1,tint:c,a:a*1.6});}}
+  // 맞는 범위: 적(빨강) · 플레이어(초록)
+  for(const e of B.en)if(e.alive)R3.draw(FX.m.edge,mat(e.x*S,.08,e.y*S,0,e.r*S,1,e.r*S),{mode:1,tint:'#ff5a5a',a:.7});
+  R3.draw(FX.m.edge,mat(P.x*S,.08,P.y*S,0,18*S,1,18*S),{mode:1,tint:'#5aff8a',a:.8});
+}
 function hitArea(x,y,r,dmg,o,arc,face){
+  hbPush({k:arc&&arc<6?'sec':'circ',x,y,r,arc,ang:face});
   let n=0;
   for(const e of B.en){
     if(!e.alive||e.inv||e.spawnT>0)continue;
@@ -283,6 +296,7 @@ function doAttack(){
 }
 /* 직선 범위 공격 */
 function lineHit(x,y,ang,len,w,dmg,o){
+  hbPush({k:'line',x,y,ang,len,w});
   const c=Math.cos(ang),sn=Math.sin(ang);let n=0;
   for(const e of B.en){if(!e.alive||e.inv||e.spawnT>0)continue;const dx=e.x-x,dy=e.y-y,al=dx*c+dy*sn,pe=Math.abs(-dx*sn+dy*c);
     if(al>=-e.r&&al<=len+e.r&&pe<=w/2+e.r){hitEnemy(e,dmg,{...o,ang});n++;}}return n;
@@ -512,6 +526,7 @@ function addUlt(v){const k=P.active,was=P.ult[k];P.ult[k]=Math.min(100,P.ult[k]+
 function powerOn(k){return !!(P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
 function doUlt(){
   const k=P.active;P.ult[k]=0;if(B.tut)B.tut.ult++;
+  const emo=heldEmo(k);if(emo){emoUltStart(k,emo);return;} // 바디움 무기 = 감정 궁극기 (js/vadium.js)
   B.ucine={who:k,t:0,dur:1.0,face:P.face};P.iT=Math.max(P.iT,1.6);setPose('cast',1);
   SFX.boss();flash(k==='eden'?'#b48cff':'#cfe9ff',.3);B.stats.ults=(B.stats.ults||0)+1;
   emblemPop(k==='eden'?'void':'fusion',k==='eden'?'#b48cff':'#9fdcff',1.1);
@@ -527,7 +542,8 @@ function ultFire(k){
   B.shake=Math.max(B.shake,.35);
 }
 function updateUlt(rdt,dt){
-  if(B.ucine){B.ucine.t+=rdt;if(B.ucine.t>=B.ucine.dur){const k=B.ucine.who;B.ucine=null;ultFire(k);}}
+  updateVadFx(dt,B.t);
+  if(B.ucine){B.ucine.t+=rdt;if(B.ucine.t>=B.ucine.dur){const k=B.ucine.who,emo=B.ucine.emo;B.ucine=null;if(emo)emoUltFire(k,emo);else ultFire(k);}}
   const h=B.bigHalo;if(!h)return;h.t+=dt;
   if(h.key==='eden'){
     for(const e of B.en){if(!e.alive||e.spawnT>0)continue;const d=Math.hypot(h.x-e.x,h.y-e.y);if(d<h.r+80&&d>6){const s=(e.d.boss?30:230)*dt;e.x+=(h.x-e.x)/d*Math.min(s,d);e.y+=(h.y-e.y)/d*Math.min(s,d);}}
@@ -849,7 +865,7 @@ function updateHudStatic(){
   if(!P)return;const a=P.active,o=other();
   U('hpA').querySelector('i').style.background=GRAD[a];U('hpB').querySelector('i').style.background=GRAD[o];
   U('skQ').textContent=CH[a].q.n;U('skE').textContent=KIT[heldOf(a)].e.n;U('tgN').textContent=CH[o].name;
-  U('ulN').textContent='궁극기 · '+CH[a].ult.n;
+  U('ulN').textContent='궁극기 · '+ultName(a);
   const ic=(el,id)=>{let d=el.querySelector('.ic');if(!d){d=document.createElement('div');d.className='ic';el.prepend(d);}const it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon];d.style.backgroundImage=it?`url(${imgSrc(it.file)})`:'none';};
   ic(U('ksX'),heldOf(a));ic(U('ksZ'),backOf(a));ic(U('bSwap'),heldOf(a));ic(U('bCall'),backOf(a));
   U('swN').textContent=WEAPONS[heldOf(a)].name;U('clN').textContent=WEAPONS[backOf(a)].name;
@@ -917,7 +933,7 @@ function render3D(rdt){
   for(const k of ['eden','nesis'])setRigPower(P.rig[k],powerOn(k),t);
   R3.begin(B.cfg);
   drawSky(B.def.arena,B.cfg);
-  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);
+  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);drawVadFx(t);drawHitbox(t);
   if(B.core)B.gen.draw(B.core.x*S,B.core.y*S,t,B.core.hp/B.core.maxhp,B.core.flash>0);
   for(const h of B.haz){const o={r:(h.r||0)*S,r2:(h.r2||0)*S,arc:h.arc,ang:h.ang,len:(h.len||0)*S,w:(h.w||0)*S};
     FX.decal(h.k,h.x*S,h.y*S,o,h.t>0?1-h.t/h.t0:1,'#ff3c5a',h.t<=0);}
@@ -975,7 +991,7 @@ function drawOverlay(){
   if(B.ucine){const u=B.ucine,k=u.t/u.dur,m=Math.min(W,H),c1=u.who==='eden'?'#b48cff':'#9fdcff';c.globalAlpha=Math.min(1,k*4);
     c.fillStyle='rgba(4,2,12,.35)';c.fillRect(0,0,W,m*.1);c.fillRect(0,H-m*.1,W,m*.1);
     c.textAlign='center';c.fillStyle='#fff';c.font=`900 ${Math.max(18,m*.06)}px system-ui,sans-serif`;c.shadowColor=c1;c.shadowBlur=18;
-    c.fillText(CH[u.who].ult.n,W/2,H*.8);c.shadowBlur=0;c.font=`600 ${Math.max(11,m*.024)}px system-ui,sans-serif`;c.fillStyle=c1;
+    c.fillText(u.name||CH[u.who].ult.n,W/2,H*.8);c.shadowBlur=0;c.font=`600 ${Math.max(11,m*.024)}px system-ui,sans-serif`;c.fillStyle=c1;
     c.fillText(CH[u.who].title+' '+CH[u.who].name+' · 궁극기',W/2,H*.8+m*.05);c.globalAlpha=1;}
   if(B.cine){const k=B.cine.t/B.cine.dur,m=Math.min(W,H);c.globalAlpha=Math.min(1,k*3);c.fillStyle='rgba(4,2,12,.35)';c.fillRect(0,0,W,m*.12);c.fillRect(0,H-m*.12,W,m*.12);
     c.fillStyle='#fff';c.font=`900 ${Math.max(18,m*.06)}px system-ui,sans-serif`;c.shadowColor='#b49bff';c.shadowBlur=18;c.fillText('링크 0 : 공허 & 흡융',W/2,H*.78);c.shadowBlur=0;
@@ -1034,7 +1050,7 @@ function updatePcHud(){
   setT(U('ksQn'),CH[a].q.full);setT(U('ksEn'),KIT[heldOf(a)].e.full);
   cdShow('ksQc',P.cdQ[a]);cdShow('ksEc',P.cdE[a]);cdShow('ksZc',P.cdZ[a]);
   const ul=Math.floor(P.ult[a]);setC(U('ksR'),'full',ul>=100);setC(U('ksR'),'lfull',lk>=100);if(U('ksRg')._p!==ul){U('ksRg')._p=ul;U('ksRg').style.setProperty('--p',ul+'%');}
-  setT(U('ksRp'),ul+'%');setT(U('ksRn'),CH[a].ult.n);setT(U('ksL'),'길게: 링크 0 '+lk+'%');setT(U('ksH'),P.hz>8?'공중':'');
+  setT(U('ksRp'),ul+'%');setT(U('ksRn'),ultName(a));setT(U('ksL'),'길게: 링크 0 '+lk+'%');setT(U('ksH'),P.hz>8?'공중':'');
 }
 
 /* ---------- 헤일로 보기 (마스터 모드) ---------- */

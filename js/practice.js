@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.5
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
    js/practice.js — 연습장
 
    주인공 무기
@@ -29,7 +29,7 @@ BATTLES.practice={arena:'chamber',w:1400,h:1100,allies:[],obj:'연습장 — 시
     PRAC.uiT-=dt;if(PRAC.uiT<=0){PRAC.uiT=.25;pracStats();}},
 };
 const PRAC={on:false,opt:{},load:{eden:['sentia','sensus'],nesis:['eruptio','klausroom']},dmg:[],total:0,max:0,uiT:0};
-const PRAC_OPTS=[['nocd','쿨타임 무제한'],['ultinf','궁극기 게이지 무한'],['linkinf','링크 게이지 무한'],['god','체력 무한 (무적)'],['dmg','공격력 10배']];
+const PRAC_OPTS=[['nocd','쿨타임 무제한'],['ultinf','궁극기 게이지 무한'],['linkinf','링크 게이지 무한'],['god','체력 무한 (무적)'],['dmg','공격력 10배'],['hitbox','타격 범위 보기']];
 const DEF_WEAPONS={eden:['sentia','sensus'],nesis:['eruptio','klausroom']}; // 파트너 에고 웨폰
 function startPractice(){PRAC.on=true;document.body.classList.add('prac');startBattle('practice');}
 function endPractice(){PRAC.on=false;show('prac',false);document.body.classList.remove('prac');CH.eden.weapons=DEF_WEAPONS.eden.slice();CH.nesis.weapons=DEF_WEAPONS.nesis.slice();}
@@ -69,7 +69,7 @@ function pracBuild(){
 }
 function pracInfo(){const k=P.active,w=heldOf(k),K=KIT[w],b=backOf(k),o=EMO_WEAPONS[w];const el=$('pwInfo');if(!el)return;
   const fx={anger:'피해 +35%',fear:'적 경직',sorrow:'링크 게이지 축적',joy:'맞힐 때마다 회복',pride:'보스·거구 피해 +50%'};
-  el.innerHTML=`<i style="color:${K.col}">●</i> ${CH[k].name} — 손 ${WEAPONS[w].name}${o?' ('+EMO_INFO[o.emo].n+'의 바디움)':''} · 등 ${WEAPONS[b].name}<br><small>E ${K.e.n}${o?' · '+fx[o.emo]:''} · 호출 ${KIT[b].call.n} · 권능 Q ${CH[k].q.full} · 궁극기 ${CH[k].ult.n}</small>`;}
+  el.innerHTML=`<i style="color:${K.col}">●</i> ${CH[k].name} — 손 ${WEAPONS[w].name}${o?' ('+EMO_INFO[o.emo].n+'의 바디움)':''} · 등 ${WEAPONS[b].name}<br><small>E ${K.e.n}${o?' · '+fx[o.emo]:''} · 호출 ${KIT[b].call.n} · 권능 Q ${CH[k].q.full} · 궁극기 ${ultName(k)}</small>`;}
 function pracSpawn(k){
   const cx=B.w/2,cy=B.h*.34;
   if(k==='clear'){for(const e of B.en)if(e.alive){e.alive=false;}B.bossIds=[];B.haz=[];B.eb=[];B.hud=null;return;}
