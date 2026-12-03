@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -11,10 +11,10 @@
 'use strict';
 const S=1/30;
 const CH={
-  eden:{name:'이든',title:'대행자',maxhp:520,spd:255,col:'#b49bff',weapons:['sentia','sensus'],
+  eden:{name:'이든',title:'대행자',maxhp:520,spd:255,col:'#b49bff',weapons:['sentia','sensus'],arsenal:['sentia','sensus','ignis','terror','zelida','luminas','ventus'], // X: 차례로 바꿔 들기 (js/vadium.js)
     q:{n:'공허',full:'태초의 공허',cd:9},heavy:'센수스 회전베기',
     ult:{n:'공허 궤도',desc:'헤일로가 전장 위에서 펼쳐져 적을 끌어당기고 삼킨 뒤 붕괴시킨다'}},
-  nesis:{name:'네시스',title:'집행자',maxhp:600,spd:238,col:'#9fdcff',weapons:['eruptio','klausroom'],
+  nesis:{name:'네시스',title:'집행자',maxhp:600,spd:238,col:'#9fdcff',weapons:['eruptio','klausroom'],arsenal:['eruptio','klausroom'],
     q:{n:'흡융',full:'흡융',cd:10},heavy:'대검 내려찍기',
     ult:{n:'융합 나선',desc:'다섯 융합 고리가 퍼졌다가 중심으로 수렴하며 적의 힘을 흡수하고 아군을 회복시킨다'}},
 };
@@ -30,7 +30,8 @@ const KIT={
   klausroom:{col:'#f2f6ff',e:{n:'섬광 연참',full:'클라우스룸 섬광 연참',cd:6},combo:[{d:.2,r:92,a:1.7,dmg:11},{d:.2,r:92,a:1.7,dmg:11},{d:.32,r:100,a:1.2,dmg:16,fin:'pierce'}],
     call:{n:'백야 일섬',cd:12,bark:['클라우스룸','정지된 궤적을 베겠습니다.']}},
 };
-const heldOf=k=>P.held[k],backOf=k=>CH[k].weapons.find(w=>w!==P.held[k]);
+/* 손에 든 무기 · 등의 파트너 무기 (등에는 항상 파트너 에고 웨폰 — Z 호출) */
+const heldOf=k=>P.held[k],backOf=k=>P.back[k];
 const ET={
   dummy:{name:'훈련용 홀로그램',hp:30,r:16,spd:0,ai:'dummy',dmg:0,col:'#58d6ff',holo:1,hgt:2},
   holo:{name:'강화 공허체 (시뮬)',hp:44,r:16,spd:115,ai:'chaser',dmg:12,col:'#58d6ff',holo:1,hgt:2},
@@ -56,9 +57,10 @@ let B=null,P=null;
 function newPlayer(x,y){
   return{x,y,face:-PI/2,active:'eden',hp:{eden:CH.eden.maxhp,nesis:CH.nesis.maxhp},atkT:0,combo:0,comboWin:0,sw:1,
     dashT:0,dashI:0,dashCd:0,dvx:0,dvy:0,iT:0,perfectUsed:false,cdQ:{eden:0,nesis:0},cdE:{eden:0,nesis:0},tagCd:0,link:0,r:14,
-    held:{eden:'sentia',nesis:'eruptio'},cdZ:{eden:0,nesis:0},swCd:0,ult:{eden:0,nesis:0},rHold:-1,
+    held:{eden:'sentia',nesis:'eruptio'},back:{eden:'sensus',nesis:'klausroom'},cdZ:{eden:0,nesis:0},swCd:0,ult:{eden:0,nesis:0},rHold:-1,
     holdT:-1,atkBuf:0,pend:[],pose:null,poseT:0,poseD:1,mvx:0,mvy:0,moving:0,hz:0,vz:0,airPress:false,airAtkUsed:false,plunge:false,landShock:false,
     rig:{eden:makeAvatar('eden'),nesis:makeAvatar('nesis')}};
+  for(const k of ['eden','nesis']){equipPair(P.rig[k],CH[k].arsenal,P.held[k]);setHeld(P.rig[k],P.held[k],P.back[k]);}
 }
 function startBattle(id){
   const def=BATTLES[id];
@@ -83,8 +85,9 @@ function startBattle(id){
   if(id==='phasis'){SFX.boss();setTimeout(()=>B&&bark('파시스','가소롭구나. 창조의 숨결이 닿은 금속을 감히 인간의 손으로 붙잡으려 들다니.'),500);}
   if(id==='outpost')setTimeout(()=>B&&bark('렉소르','분노의 우니타스, 대행자님의 뒤를 받쳐라!'),400);
   if(!inp.touch)banner('<b>조작</b> · 화면을 클릭하면 마우스로 시점을 돌립니다 · <b>M</b> 지도 · <b>Esc</b> 설정',3500);
+  inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;
   if(!def.practice&&PRAC.on)endPractice();
-  updateHudStatic();
+  updateHudStatic();masterRefresh();
 }
 function spawn(type,x,y){
   const d=ET[type];
@@ -128,7 +131,7 @@ const TUT=[
   {p:'<b>에토스</b> · 쓰러진 적은 아이템을 떨어뜨립니다. 가까이 가서 <b>F</b>(휴대폰: 줍기 버튼)로 주우십시오.',init(){B.tut.pick=0;dropItem('etherCrystal',P.x+Math.cos(B.camYaw)*140,P.y+Math.sin(B.camYaw)*140);},done:()=>B.tut.pick>0},
   {p:'<b>에토스</b> · 스킬 <b>Q</b> — 이든의 [태초의 공허]는 적을 끌어당겨 삼킵니다.',init(){P.cdQ.eden=0;B.tut.sk=0;ring('dummy',5,150,true);},done:()=>B.tut.sk>0&&alive()===0},
   {p:'<b>에토스</b> · 스킬 <b>E</b> — [센티아 뇌격]은 번개가 적을 연쇄로 꿰뚫고 잠시 멈춰 세웁니다.',init(){P.cdE.eden=0;B.tut.sk=0;ring('dummy',5,160);},done:()=>B.tut.sk>0&&alive()===0},
-  {p:'<b>에토스</b> · <b>X</b>(마우스 휠)로 손의 무기와 등의 무기를 바꿔 쥐고, <b>Z</b>로 등 뒤의 무기를 <b>호출</b>해 공격시키십시오. 무기를 바꾸면 기본 공격과 <b>E 스킬</b>도 바뀝니다.',init(){P.cdZ.eden=0;B.tut.sw=0;B.tut.call=0;ring('dummy',5,150);},done:()=>B.tut.sw>0&&B.tut.call>0&&alive()===0},
+  {p:'<b>에토스</b> · <b>X</b>(마우스 휠)를 누를 때마다 손의 무기가 차례로 바뀝니다 — 센티아·센수스, 그리고 바디움의 에고 웨폰. <b>X를 누른 채 숫자 1~7</b>을 누르면 그 무기로 바로 바뀝니다 (휴대폰: 무기 버튼 길게 누르기). <b>Z</b>로 등 뒤의 파트너를 <b>호출</b>해 공격시키십시오. 무기를 바꾸면 기본 공격과 <b>E 스킬</b>도 바뀝니다.',init(){P.cdZ.eden=0;B.tut.sw=0;B.tut.call=0;ring('dummy',5,150);},done:()=>B.tut.sw>0&&B.tut.call>0&&alive()===0},
   {p:'<b>에토스</b> · <b>교대(Tab)</b>로 네시스와 자리를 바꾸십시오. 교대하는 순간 등장 공격이 나갑니다.',init(){},done:()=>P.active==='nesis'},
   {p:'<b>에토스</b> · 네시스의 <b>Q [흡융]</b>은 사념을 흡수해 회복하고, <b>E [이럽디오 폭염]</b>은 푸른 불꽃 파동을 날립니다.',init(){P.cdQ.nesis=0;P.cdE.nesis=0;B.tut.sk=0;P.hp.nesis=Math.round(CH.nesis.maxhp*.6);ring('dummy',6,130);},done:()=>B.tut.sk>0&&alive()===0},
   {p:'<b>에토스</b> · 게이지가 가득 찼습니다. <b>R을 짧게</b> 누르면 개인 궁극기, <b>R을 0.5초 길게</b> 누르면 [링크 0 : 공허 & 흡융]입니다. 둘 다 발동하십시오.',init(){P.link=100;P.ult.eden=P.ult.nesis=100;B.tut.lk=0;B.tut.ult=0;ring('dummy',7,190);},done:()=>B.tut.lk>0&&B.tut.ult>0&&alive()===0&&!B.bigHalo},
@@ -236,7 +239,10 @@ function updatePlayer(dt){
   if(inp.qP&&P.cdQ[P.active]<=0&&P.dashT<=0)doSkillQ();
   if(inp.eP&&P.cdE[P.active]<=0&&P.dashT<=0)doSkillE();
   if(inp.tagP&&P.tagCd<=0&&P.hp[o]>0)doTag(false);
-  if(inp.swapP&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active))doSwap();
+  const canHold=id=>id&&id!==heldOf(P.active)&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active&&g.id===id); // 호출로 나가 있는 무기로는 못 바꾼다
+  if(inp.swapP&&canHold(nextWeapon(P.active)))doSwap();
+  if(inp.pickW>=0){const id=CH[P.active].arsenal[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
+  wqUpdate();
   if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
@@ -271,7 +277,7 @@ function doAttack(){
       FX.bolt(src.x*S,1.2,src.y*S,n.x*S,1.1,n.y*S,'#7fdcff');hitEnemy(n,6,{kb:30,ang:angTo(src,n),col:'#7fdcff'});src=n;}}
   if(k.fin==='wave'||k.fin==='gust')B.pb.push({x:P.x,y:P.y,vx:Math.cos(P.face)*520,vy:Math.sin(P.face)*520,r:26,dmg:14,life:.55,pierce:1,hit:new Set(),col,k:'wave',ang:P.face,purple:k.fin==='gust',green:k.fin==='wave'&&heldOf(P.active)==='eruptio'});
   if(k.fin==='pierce'){lineHit(P.x,P.y,P.face,220,46,14,{kb:80,col});FX.beam([P.x*S,1.1,P.y*S],[(P.x+Math.cos(P.face)*220)*S,1.1,(P.y+Math.sin(P.face)*220)*S],.12,'#ffffff',.9);}
-  if(K.emo&&k.fin)emoFinisher(k,K);
+  if(K.emo&&k.fin)emoFinisher(k,K); // 바디움 무기 3타 (js/vadium.js)
   P.active==='eden'?SFX.slashE():SFX.slashN();
   P.combo=(P.combo+1)%3;
 }
@@ -282,11 +288,30 @@ function lineHit(x,y,ang,len,w,dmg,o){
     if(al>=-e.r&&al<=len+e.r&&pe<=w/2+e.r){hitEnemy(e,dmg,{...o,ang});n++;}}return n;
 }
 /* ---------- 무기 전환 (X · 마우스 휠) ---------- */
-function doSwap(){
-  const k=P.active,nw=backOf(k);P.held[k]=nw;P.swCd=.5;P.combo=0;
-  setHeld(P.rig[k],nw);updateHudStatic();if(B.tut)B.tut.sw++;
+/* X: 무기 차례로 바꾸기 — 파트너 무기를 들면 다른 파트너가 등으로, 바디움 무기를 들 때는 등의 파트너가 그대로 */
+function nextWeapon(k){const L=CH[k].arsenal;return L[(L.indexOf(P.held[k])+1)%L.length];}
+function holdWeapon(k,nw){const W=CH[k].weapons;P.held[k]=nw;if(W.includes(nw))P.back[k]=W.find(w=>w!==nw);setHeld(P.rig[k],nw,P.back[k]);}
+function doSwap(to){
+  const k=P.active,nw=to||nextWeapon(k);P.swCd=.5;P.combo=0;
+  holdWeapon(k,nw);updateHudStatic();if(B.tut)B.tut.sw++;
   const c=KIT[nw].col;FX.ring(P.x*S,P.y*S,.2,1.4,c,.3);FX.burst(P.x*S,1.2,P.y*S,14,c,4,.4,.08);SFX.tag();
   ftxt(P.x,P.y,WEAPONS[nw].name,c,1,2.7);
+}
+/* 무기 빠른 선택 창 — PC: X를 누르고 있으면 뜨고 숫자로 고른다 · 휴대폰: 무기 버튼을 길게 누르면 뜨고 눌러 고른다 */
+function wqBuild(){
+  const k=P.active,el=$('wq');let h='';
+  CH[k].arsenal.forEach((id,i)=>{const o=typeof EMO_WEAPONS!=='undefined'&&EMO_WEAPONS[id],col=KIT[id].col,it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon];
+    h+=`<button class="wqi${id===heldOf(k)?' on':''}${id===backOf(k)?' bk':''}" data-i="${i}" style="--c:${col}"><span class="wqk">${i+1}</span>${it?`<i style="background-image:url(${imgSrc(it.file)})"></i>`:''}<b>${WEAPONS[id].name}</b><small>${o?EMO_INFO[o.emo].n:id===backOf(k)?'등 · 호출':'파트너'}</small></button>`;});
+  el.innerHTML=h;el.dataset.k=k+heldOf(k)+backOf(k);
+  el.querySelectorAll('.wqi').forEach(b=>b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();inp.pickW=+b.dataset.i;inp.wqOpen=false;});
+}
+document.addEventListener('pointerdown',e=>{if(inp.wqOpen&&!e.target.closest('#wq,#bSwap'))inp.wqOpen=false;},true); // 바깥을 누르면 닫기
+function wqUpdate(){
+  const now=performance.now(),el=$('wq');
+  if(inp.swHeld&&!inp.swLong&&now-inp.swT0>350){inp.swLong=true;inp.wqOpen=true;} // 휴대폰 길게 누르기
+  const open=(inp.xDown&&now-inp.xT0>160)||inp.wqOpen;
+  if(open){const key=P.active+heldOf(P.active)+backOf(P.active);if(el.classList.contains('hide')||el.dataset.k!==key)wqBuild();}
+  setC(el,'hide',!open);
 }
 /* ---------- 호출 (Z): 등 뒤의 무기가 에고로 변해 한 번 공격하고 돌아온다 ---------- */
 const EGO_T={out:.25,form:.18,atk:.6,back:.3};
@@ -297,13 +322,12 @@ function doCall(){
   const eg={id,owner:k,t:0,ang,x:P.x,y:P.y,tx:clamp(tx,30,B.w-30),ty:clamp(ty,30,B.h-30),tg,fired:false};
   if(id==='sentia'||id==='klausroom'){eg.tx=P.x+Math.cos(ang+1.4)*50;eg.ty=P.y+Math.sin(ang+1.4)*50;}
   B.egos.push(eg);P.rig[k].wpn[id].vis=false;
-  if(!(id in B.egoRig)){B.egoRig[id]=AVATARS['ego_'+id]?makeAvatar('ego_'+id):null;B.egoW[id]=WEAPONS[id].build();} // 감정 무기는 거대한 무기 투영으로 나온다
+  if(!B.egoRig[id]){B.egoRig[id]=makeAvatar('ego_'+id);B.egoW[id]=WEAPONS[id].build();}
   bark(K.call.bark[0],K.call.bark[1]);SFX.tag();if(B.tut)B.tut.call++;
   cutIn(IMAGES.chars[id]&&IMAGES.chars[id].file,'R',WEAPONS[id].name+' · '+K.call.n,K.col,true,1.2);
 }
 function egoFire(eg){
   const K=KIT[eg.id],c=K.col,x=eg.x,y=eg.y;let a=eg.tg&&eg.tg.alive?angTo(eg,eg.tg):eg.ang;eg.ang=a;
-  if(K.emo){emoEgoFire(eg);return;}
   if(eg.id==='sentia'){lineHit(x,y,a,400,70,38,{kb:120,col:c});for(const e of B.en)if(e.alive&&!e.d.boss&&lineHitTest(e,x,y,a,400,70))e.stun=Math.max(e.stun,.6);
     FX.bolt(x*S,1.2,y*S,(x+Math.cos(a)*400)*S,1.1,(y+Math.sin(a)*400)*S,'#bff0ff',.3);eg.dash={x0:x,y0:y,x1:clamp(x+Math.cos(a)*400,30,B.w-30),y1:clamp(y+Math.sin(a)*400,30,B.h-30)};SFX.zap();}
   else if(eg.id==='sensus'){eg.spin=3;}
@@ -323,7 +347,7 @@ function updateEgos(dt){
       if(!eg.fired){eg.fired=true;egoFire(eg);}
       const k=(t-T.out-T.form)/T.atk;
       if(eg.dash){const q=Math.min(1,k*3);eg.x=lerp(eg.dash.x0,eg.dash.x1,q);eg.y=lerp(eg.dash.y0,eg.dash.y1,q);}
-      if(eg.spin>0&&k>=(3-eg.spin)/3){eg.spin--;const sc=KIT[eg.id].col;if(eg.spinEmo)emoArea(eg.x,eg.y,125,16,{kb:-80,col:sc},eg.spinEmo);else hitArea(eg.x,eg.y,125,14,{kb:-80,col:sc});FX.ring(eg.x*S,eg.y*S,.3,125*S,sc,.3);FX.burst(eg.x*S,1,eg.y*S,12,sc,5,.4,.09);SFX.slashE();}
+      if(eg.spin>0&&k>=(3-eg.spin)/3){eg.spin--;const sc=KIT[eg.id].col;hitArea(eg.x,eg.y,125,14,{kb:-80,col:sc});FX.ring(eg.x*S,eg.y*S,.3,125*S,sc,.3);FX.burst(eg.x*S,1,eg.y*S,12,sc,5,.4,.09);SFX.slashE();}
     }else{const k=(t-T.out-T.form-T.atk)/T.back;eg.rx=lerp(eg.x,P.x,k);eg.ry=lerp(eg.y,P.y,k);}
     if(t>=tot){eg.done=true;P.rig[eg.owner].wpn[eg.id].vis=true;FX.burst(P.x*S,1.4,P.y*S,8,KIT[eg.id].col,3,.3,.07);}
   }
@@ -341,9 +365,6 @@ function drawEgos(t){
       const k=et<T.out+T.form?(et-T.out)/T.form:1,p=et<T.out+T.form?0:(et-T.out-T.form)/T.atk;
       const fade=p>.8?(1-p)/.2:1;
       FX.shadow(eg.x*S,eg.y*S,.4,.25*k*fade);
-      if(!B.egoRig[eg.id]){ // 감정 무기: 거대한 무기 투영이 내려친다
-        const w=B.egoW[eg.id],sw=p>0?Math.sin(Math.min(1,p*2.2)*PI)*2.4:0;w.p[0]=eg.x*S;w.p[1]=2.6-p*.6;w.p[2]=eg.y*S;w.r[0]=0;w.r[1]=-eg.ang+PI/2;w.r[2]=PI*.85-sw+(KIT[eg.id].tier==='L'?t*12*(p>0?1:0):0);
-        w.s[0]=w.s[1]=w.s[2]=2.3*k;R3.node(w,null,{a:.85*fade,emis:hex(c).map(v=>v*.6)});FX.trail(eg.x*S,1.6,eg.y*S,c,.12);continue;}
       rigPose(B.egoRig[eg.id],{t,move:0,pose:p>0?(eg.id==='sensus'?'heavy':eg.id==='eruptio'?'heavy':'atk'):'cast',p:eg.id==='eruptio'?.45+.55*p:p,sw:1},eg.x,eg.y,eg.ang,{a:.7*k*fade,emis:hex(c).map(v=>v*.35)});
       if(k<1)FX.ring(eg.x*S,eg.y*S,.2,1.2,c,.2);
     }
@@ -436,7 +457,7 @@ function doSkillQ(){
 /* E 스킬: 손에 든 무기에 따라 바뀐다 (대기 시간은 캐릭터 단위로 공유) */
 function doSkillE(){
   const who=P.active,w=heldOf(who);P.cdE[who]=KIT[w].e.cd;if(B.tut)B.tut.sk++;addUlt(4);setPose('cast',.35);
-  if(KIT[w].emo){emoSkillE(w);return;} // 감정 에고 웨폰 (js/practice.js)
+  if(KIT[w].emo){emoSkillE(w);return;} // 바디움 무기 E (js/vadium.js)
   if(w==='sentia'){ // 센티아 뇌격: 최대 5체 연쇄 번개 + 경직
     const first=aimFace(320);let src=P;const done=new Set();let n=0;
     if(first){let cur=first;while(cur&&n<5){done.add(cur);FX.bolt(src.x*S,1.3,src.y*S,cur.x*S,1.1,cur.y*S,'#7fdcff',.3);
@@ -786,7 +807,7 @@ function showResult(){
   $('rStats').innerHTML=`<span>전투 시간</span><b>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</b><span>받은 피해</span><b>${Math.round(s.taken)}</b><span>최대 콤보</span><b>${s.maxCombo}</b><span>완벽 회피</span><b>${s.perfect}</b>`+(s.counters?`<span>즉사기 파훼</span><b>${s.counters}</b>`:'');
   show('hud',false);show('ctrl',false);show('pauseB',false);show('result',true);
 }
-$('rNext').onclick=()=>{SFX.ui();show('result',false);const tr=B&&B.def.trial;B=null;FX.clear();if(tr&&PRAC.back){PRAC.back=false;startPractice();}else if(tr)toTitle();else nextStep();};
+$('rNext').onclick=()=>{SFX.ui();show('result',false);const tr=B&&B.def.trial,bm=B&&B.def.bossMode;B=null;FX.clear();if(bm){toTitle();openBossSel();}else if(tr)toTitle();else nextStep();};
 $('oRetry').onclick=()=>{SFX.ui();show('over',false);startBattle(B.id);};
 $('oTitle').onclick=()=>{SFX.ui();toTitle();};
 const SENS_N=['낮음','보통','높음'],UI_N={auto:'자동',pc:'PC',touch:'모바일'},GFX_N={auto:'자동',high:'높음',low:'낮음'};
@@ -832,7 +853,7 @@ function updateHudStatic(){
   const ic=(el,id)=>{let d=el.querySelector('.ic');if(!d){d=document.createElement('div');d.className='ic';el.prepend(d);}const it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon];d.style.backgroundImage=it?`url(${imgSrc(it.file)})`:'none';};
   ic(U('ksX'),heldOf(a));ic(U('ksZ'),backOf(a));ic(U('bSwap'),heldOf(a));ic(U('bCall'),backOf(a));
   U('swN').textContent=WEAPONS[heldOf(a)].name;U('clN').textContent=WEAPONS[backOf(a)].name;
-  U('ksXn').textContent=WEAPONS[heldOf(a)].name;U('ksZn').textContent=WEAPONS[backOf(a)].name+' 호출';
+  U('ksXn').textContent=WEAPONS[heldOf(a)].name+' → '+WEAPONS[nextWeapon(a)].name;U('ksZn').textContent=WEAPONS[backOf(a)].name+' 호출';
   U('pnA').innerHTML=`<b style="color:${CH[a].col}">${CH[a].title} ${CH[a].name}</b><span></span>`;
   U('pnB').innerHTML=`<b style="color:#aaa">${CH[o].title} ${CH[o].name}</b><span></span>`;
   B.hud=null; // 보스·목표 막대는 다음 갱신 때 다시 만든다

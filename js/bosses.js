@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    js/bosses.js — 최상위 보스(신들의 화신체) · 즉사기 시스템
 
    즉사기 적용 범위
@@ -256,11 +256,27 @@ BATTLES.tiamat.tick=function(dt){const e=B.bossIds[0];if(!e||!e.hole)return;e.ho
   const h=e.hole,d=Math.hypot(h.x-P.x,h.y-P.y);if(d>8&&P.dashT<=0){P.x+=(h.x-P.x)/d*70*dt;P.y+=(h.y-P.y)/d*70*dt;}};
 BATTLES.tiamat.draw=function(t){const e=B.bossIds[0];if(e&&e.hole)R3.draw(FX.m.torus,mat(e.hole.x*S,.3,e.hole.y*S,t*4,2.5*e.hole.t+1,1,2.5*e.hole.t+1),{mode:2,tint:'#ff3a6a',a:.6});};
 
-/* 보스전 선택 (타이틀) */
+/* ================================================================
+   보스전 메뉴 (타이틀 → 보스전) — 연습장과 분리
+   최상위 보스(화신체)는 바로 도전, 최종 보스(신)는 js/finalboss.js 에 따로 — 준비 중
+   이 화면과 보스전 중(일시정지)에서는 마스터 모드를 켜고 끄고 설정할 수 있다
+   ================================================================ */
 function buildBossSel(){
-  const L=$('bsList');L.innerHTML='';
-  for(const id in TOP_BOSSES){const d=ET[id],b=document.createElement('button');b.className='btn';b.innerHTML=`${TOP_BOSSES[id]}<small>${d.sub}</small>`;
-    b.onclick=()=>{SFX.ui();show('bossSel',false);show('title',false);startBattle(id);};L.appendChild(b);}
+  const L=$('bsList');let h='<div class="bsg"><b>최상위 보스 · 신들의 화신체</b><small>즉사기 — 파훼 창에서 F (이든 = 태초의 공허 · 네시스 = 흡융)</small>';
+  for(const id in TOP_BOSSES)h+=`<button class="btn" data-b="${id}">${TOP_BOSSES[id]}<small>${ET[id].sub}</small></button>`;
+  h+='</div><div class="bsg final"><b>최종 보스 · 신</b><small>고유 즉사기 — 공명 헤일로 · 두 권능의 공명으로만 파훼</small>';
+  for(const id in FINAL_BOSSES){const f=FINAL_BOSSES[id];
+    h+=`<button class="btn${f.ready?'':' lock'}" data-f="${id}"${f.ready?'':' disabled'}><span style="color:${f.col}">${f.name}</span> · ${f.title}<small>${f.kind} · ${f.ready?f.desc:'준비 중 — '+f.desc}</small></button>`;}
+  h+='</div>';L.innerHTML=h;
+  L.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{SFX.ui();show('bossSel',false);show('title',false);startBattle(b.dataset.b);});
+  L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=b.dataset.f;if(!FINAL_BOSSES[id].ready)return;SFX.ui();show('bossSel',false);show('title',false);startBattle(id);});
+  bsMasterUI();
 }
+function bsMasterUI(){const on=SAVE.master.on;$('bsMOn').textContent='마스터 모드: '+(on?'켜짐':'꺼짐');$('bsMOn').classList.toggle('gold',on);show('bsMSet',on);}
+function openBossSel(){buildBossSel();show('bossSel',true);}
+$('mBoss').onclick=()=>{audioInit();SFX.ui();openBossSel();};
 $('bsClose').onclick=()=>{SFX.ui();show('bossSel',false);};
+$('bsMOn').onclick=()=>{toggleMasterMode();bsMasterUI();};
+$('bsMSet').onclick=()=>{SFX.ui();openMaster();};
+for(const id in TOP_BOSSES)BATTLES[id].bossMode=1;
 Object.assign(BATTLE_NAMES,TOP_BOSSES);

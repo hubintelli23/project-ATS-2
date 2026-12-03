@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0 · 3D -->
+<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4 · 3D -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#07060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.9.0)</title>
+<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.9.4)</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -20,6 +20,7 @@
     <div class="menu">
       <button class="btn" id="mNew">처음부터</button>
       <button class="btn" id="mChap">막 선택</button>
+      <button class="btn" id="mBoss">보스전</button>
       <button class="btn" id="mPrac">연습장</button>
       <button class="btn" id="mGal">도감</button>
       <button class="btn master hide" id="mMaster">마스터 모드</button>
@@ -52,6 +53,7 @@
       <div class="pname"><span style="color:#c9b6ff;font-weight:800">LINK 0</span><span id="lkT">0%</span></div><div class="bar" id="lk"><i></i></div>
     </div>
     <div id="boss"></div>
+    <div id="wq" class="hide"></div>
     <div id="db" class="hide"><div class="dbn"></div><div class="dbbar"><i class="dbw"></i><i class="dbp"></i></div><div class="dbh"></div></div>
     <div id="obj"></div>
     <div id="banner"></div>
@@ -78,7 +80,7 @@
       <div><span class="key">우클릭</span> 대쉬 · <span class="key">Shift</span> 회피</div>
       <div><span class="key">Space</span> 점프 → <span class="key">좌클릭</span> 점프 공격 · <span class="key">Ctrl+좌클릭</span> 점프 강공격</div>
       <div><span class="key">R</span> 궁극기 · <span class="key">R 홀딩 0.5초</span> 링크 0</div>
-      <div><span class="key">X</span>·<span class="key">휠</span> 무기 전환 · <span class="key">Z</span> 호출 · <span class="key">Tab</span> 캐릭터 전환</div>
+      <div><span class="key">X</span>·<span class="key">휠</span> 다음 무기 · <span class="key">X</span>+<span class="key">1~7</span> 바로 선택 · <span class="key">Z</span> 호출 · <span class="key">Tab</span> 캐릭터 전환</div>
       <div><span class="key">F</span> 줍기 · <span class="key">M</span> 지도 · <span class="key">Esc</span> 설정 · <span class="key">F2</span> 마스터 <b id="ksH"></b></div>
     </div>
   </div>
@@ -99,7 +101,7 @@
       <div class="cb" id="bR" data-a="r">궁극기<small>길게: 링크</small></div>
       <div class="cb" id="bTag" data-a="tag"><span id="tgN">교대</span><div class="cd hide" id="cdT"></div></div>
       <div class="cb" id="bJump" data-a="jump">점프</div>
-      <div class="cb" id="bSwap" data-a="swap"><span id="swN">무기</span><small>무기 전환</small></div>
+      <div class="cb" id="bSwap" data-a="swap"><span id="swN">무기</span><small>무기 전환 · 길게: 선택</small></div>
       <div class="cb" id="bCall" data-a="call"><span id="clN">호출</span><small>호출</small><div class="cd hide" id="cdZ"></div></div>
       <div class="cb hide" id="bF" data-a="f">줍기</div>
     </div>
@@ -158,7 +160,7 @@
   </div>
   <div id="cutin"></div>
   <div id="prac" class="hide"><div class="ph" id="pracT"><b>연습장 시스템</b><small>P 키 · 눌러서 접기/펼치기</small><button id="pracB" aria-label="연습장 창">⚙</button></div><div id="pracBody"></div></div>
-  <div id="bossSel" class="ov hide"><div class="ovbox"><h2>최상위 보스전</h2><p class="bsd">신들의 화신체 · 즉사기 파훼 시험 (본편 33~34막 미리보기)</p><div id="bsList"></div><button class="sbtn" id="bsClose">닫기</button></div></div>
+  <div id="bossSel" class="ov hide"><div class="ovbox"><h2>보스전</h2><p class="bsd">본편 미리보기 — 최상위 보스(화신체)와 최종 보스(신)</p><div id="bsList"></div><div class="bsm"><button class="sbtn" id="bsMOn">마스터 모드: 꺼짐</button><button class="sbtn hide" id="bsMSet">마스터 설정</button></div><button class="sbtn" id="bsClose">닫기</button></div></div>
   <div id="gallery" class="ov hide">
     <h2>도감</h2>
     <div class="gtabs"><button class="sbtn on" data-g="chars">인물</button><button class="sbtn" data-g="weapons">무기</button><button class="sbtn" data-g="icons">문양</button></div>
@@ -185,7 +187,9 @@
 <script src="js/core.js"></script>
 <script src="js/story.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/vadium.js"></script>
 <script src="js/bosses.js"></script>
+<script src="js/finalboss.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.9.0';
+const VERSION='v0.9.4';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -106,7 +106,7 @@ const keys={};
 const inp={mx:0,my:0,jx:0,jy:0,atkDown:false,atkPress:false,atkRel:false,atkCtrl:false,dodgeP:false,dashP:false,qP:false,eP:false,rP:false,tagP:false,jumpP:false,fP:false,swapP:false,callP:false,
   lookX:0,lookY:0,lookT:9,touch:false};
 const GS={mode:'title',t:0,bg:'title',paused:false,locked:false,map:false,view:null};
-const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyX:'swap',KeyZ:'call'};
+const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyZ:'call'}; // X(무기)는 아래에서 따로 — 짧게 누르면 다음 무기, X + 숫자는 바로 그 무기
 window.addEventListener('keydown',e=>{
   audioInit();
   if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();if(!e.repeat)toggleMasterMode();return;}
@@ -115,6 +115,11 @@ window.addEventListener('keydown',e=>{
   keys[e.code]=true;autoUI('pc');
   if(e.code==='KeyF'&&B&&B.db&&GS.mode==='battle'&&!GS.paused)dbPress();
   if(e.code==='KeyP'&&GS.mode==='battle')togglePrac(); // 연습장 시스템 창 // 즉사기 파훼는 프레임과 상관없이 바로 판정
+  if(GS.mode==='battle'&&!GS.paused&&!GS.map){
+    if(e.code==='KeyX'){inp.xDown=true;inp.xUsed=false;inp.xT0=performance.now();e.preventDefault();}
+    const dg=/^(Digit|Numpad)([1-9])$/.exec(e.code);
+    if(dg&&inp.xDown){inp.pickW=+dg[2]-1;inp.xUsed=true;e.preventDefault();}
+  }
   const a=KEYACT[e.code];
   if(a&&GS.mode==='battle'&&!GS.paused&&!GS.map){inp[a+'P']=true;e.preventDefault();}
   if(e.code==='KeyR'&&GS.mode==='battle'&&!GS.paused){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}
@@ -122,7 +127,8 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'){if(GS.map)toggleMap(false);else if(GS.mode==='battle'||GS.paused)togglePause();}
   if((e.code==='Enter'||e.code==='Space'||e.code==='KeyF')&&GS.mode==='dialog'){dlgAdvance();e.preventDefault();}
 });
-window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyR'&&inp.rDown){inp.rDown=false;inp.rRel=true;}});
+window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyR'&&inp.rDown){inp.rDown=false;inp.rRel=true;}
+  if(e.code==='KeyX'&&inp.xDown){inp.xDown=false;if(!inp.xUsed&&GS.mode==='battle'&&!GS.paused)inp.swapP=true;}}); // X만 눌렀다 떼면 다음 무기
 let wheelT=0;window.addEventListener('wheel',e=>{if(GS.mode!=='battle'||GS.paused||GS.map)return;const n=performance.now();if(n-wheelT>350&&Math.abs(e.deltaY)>4){wheelT=n;inp.swapP=true;}},{passive:true});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.atkDown=false;inp.rDown=false;inp.jx=inp.jy=0;});
 
@@ -177,8 +183,8 @@ applyUISetting();
 document.querySelectorAll('.cb').forEach(el=>{
   const a=el.dataset.a;
   el.addEventListener('pointerdown',e=>{audioInit();useTouch();el.setPointerCapture(e.pointerId);el.classList.add('press');
-    if(a==='atk'){inp.atkDown=true;inp.atkPress=true;inp.atkT0=performance.now();inp.atkCtrl=false;}else if(a==='r'){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}else inp[a+'P']=true;if(a==='f'&&B&&B.db)dbPress();e.preventDefault();e.stopPropagation();});
-  const up=()=>{if(!el.classList.contains('press'))return;el.classList.remove('press');if(a==='atk'&&inp.atkDown){inp.atkDown=false;inp.atkRel=true;}if(a==='r'&&inp.rDown){inp.rDown=false;inp.rRel=true;}};
+    if(a==='atk'){inp.atkDown=true;inp.atkPress=true;inp.atkT0=performance.now();inp.atkCtrl=false;}else if(a==='r'){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}else if(a==='swap'){inp.swT0=performance.now();inp.swHeld=true;}else inp[a+'P']=true;if(a==='f'&&B&&B.db)dbPress();e.preventDefault();e.stopPropagation();});
+  const up=()=>{if(!el.classList.contains('press'))return;el.classList.remove('press');if(a==='atk'&&inp.atkDown){inp.atkDown=false;inp.atkRel=true;}if(a==='r'&&inp.rDown){inp.rDown=false;inp.rRel=true;}if(a==='swap'&&inp.swHeld){inp.swHeld=false;if(!inp.swLong)inp.swapP=true;inp.swLong=false;}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
 });
 function readMove(){
@@ -189,7 +195,7 @@ function readMove(){
   if(keys.ArrowLeft){inp.lookX-=6;inp.lookT=0;}if(keys.ArrowRight){inp.lookX+=6;inp.lookT=0;}
   if(keys.ArrowUp){inp.lookY-=4;inp.lookT=0;}if(keys.ArrowDown){inp.lookY+=4;inp.lookT=0;}
 }
-function clearPresses(){inp.dodgeP=inp.dashP=inp.qP=inp.eP=inp.rP=inp.tagP=inp.jumpP=inp.fP=inp.swapP=inp.callP=false;inp.atkPress=false;inp.lookX=inp.lookY=0;}
+function clearPresses(){inp.pickW=-1;inp.dodgeP=inp.dashP=inp.qP=inp.eP=inp.rP=inp.tagP=inp.jumpP=inp.fP=inp.swapP=inp.callP=false;inp.atkPress=false;inp.lookX=inp.lookY=0;}
 
 function show(id,on){$(id).classList.toggle('hide',!on);}
 function flash(col,a){const f=$('flash');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=a||0.6;
