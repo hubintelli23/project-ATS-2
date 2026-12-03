@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
    assets/backgrounds.js — 배경 (대화 장면 + 전투 맵)
 
    새 배경 추가 방법
@@ -204,7 +204,7 @@ BACKGROUNDS.phasis={name:'파시스 강림',cfg:cfgOf({sky:['#4a1866','#0e0614']
   build(o){return wasteBuild(o,true);}};
 
 
-/* ================= 애쉬카디아 — 찢어진 핏빛 하늘 (타아마트 강림, v0.9.4) ================= */
+/* ================= 애쉬카디아 — 찢어진 핏빛 하늘 (타아마트 강림, v0.9.11) ================= */
 BACKGROUNDS.ashcadia={name:'애쉬카디아 · 혼돈의 천공',cfg:cfgOf({sky:['#5a0a18','#0c0306'],fog:'#24070e',fogN:20,fogF:100,lightCol:'#ffb0b8',ambTop:'#6a2a34',ambBot:'#14060a'}),
   cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'tiamat',dx:0,dz:-9,face:Math.PI/2}],
   build(o){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
@@ -219,7 +219,7 @@ BACKGROUNDS.ashcadia={name:'애쉬카디아 · 혼돈의 천공',cfg:cfgOf({sky:
       R3.draw(rift,mat(cx,30,cz-70,0,1.4,1.4,1.4),{mode:2,tint:'#ff3a5a',a:.8});R3.draw(rift,mat(cx+8,26,cz-68,0,1,1,1,0,.4),{mode:2,tint:'#ffd0d8',a:.35});
       for(let i=0;i<5;i++)R3.draw(FX.m.torus,mat(cx,28+i,cz-40,t*(.2+i*.05)*(i%2?1:-1),10+i*6,1,10+i*6,.3,0),{mode:2,tint:i%2?'#ff3a5a':'#7a0a20',a:.35});
       m(t);}};}};
-/* ================= 소멸의 제단 — 회색 안개 (아누비스, v0.9.4) ================= */
+/* ================= 소멸의 제단 — 회색 안개 (아누비스, v0.9.11) ================= */
 BACKGROUNDS.altar={name:'애쉬카디아 남부 · 소멸의 제단',cfg:cfgOf({sky:['#3a3c44','#0a0a0e'],fog:'#24262c',fogN:14,fogF:80,lightCol:'#d8dce8',ambTop:'#4a4e58',ambBot:'#101014'}),
   cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'anubis',dx:0,dz:-8,face:Math.PI/2}],
   build(o){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
