@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.8
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -85,7 +85,7 @@ function startBattle(id){
   if(id==='phasis'){SFX.boss();setTimeout(()=>B&&bark('파시스','가소롭구나. 창조의 숨결이 닿은 금속을 감히 인간의 손으로 붙잡으려 들다니.'),500);}
   if(id==='outpost')setTimeout(()=>B&&bark('렉소르','분노의 우니타스, 대행자님의 뒤를 받쳐라!'),400);
   if(!inp.touch)banner('<b>조작</b> · 화면을 클릭하면 마우스로 시점을 돌립니다 · <b>M</b> 지도 · <b>Esc</b> 설정',3500);
-  inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;
+  inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;show('arT',false);
   if(!def.practice&&PRAC.on)endPractice();
   updateHudStatic();masterRefresh();
 }
@@ -239,15 +239,17 @@ function updatePlayer(dt){
   if(inp.qP&&P.cdQ[P.active]<=0&&P.dashT<=0)doSkillQ();
   if(inp.eP&&P.cdE[P.active]<=0&&P.dashT<=0)doSkillE();
   if(inp.tagP&&P.tagCd<=0&&P.hp[o]>0)doTag(false);
-  const canHold=id=>id&&id!==heldOf(P.active)&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active&&g.id===id); // 호출로 나가 있는 무기로는 못 바꾼다
+  const canHold=id=>id&&id!==heldOf(P.active)&&!(B.arche&&P.active==='eden')&&P.swCd<=0&&P.atkT<=0&&!B.egos.some(g=>g.owner===P.active&&g.id===id); // 호출로 나가 있는 무기로는 못 바꾼다
   if(inp.swapP&&canHold(nextWeapon(P.active)))doSwap();
   if(inp.pickW>=0){const id=CH[P.active].arsenal[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
   wqUpdate();
   if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
+  if(inp.rCancel){inp.rCancel=false;P.rHold=-1;}
+  if(inp.archeP){inp.archeP=false;startArche();} // R + X: 공허 개방 (js/arche.js)
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
   if(inp.rDown&&P.rHold>=0){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;if(P.link>=100)doLink();else ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);}}
-  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5&&P.link>=100){P.rHold=-1;doLink();}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
+  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5&&P.link>=100){P.rHold=-1;doLink();}if(P.rHold>=0&&B.arche&&P.active==='eden'){P.rHold=-1;archeFinish();}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
 }
 function aimFace(range){const tg=nearestEnemy(P.x,P.y,range||230);if(tg)P.face=angTo(P,tg);else if(P.moving<.1)P.face=B.camYaw;return tg;}
 /* 범위 공격 공통: (x,y) 중심 반지름 r. arc(라디안)를 주면 face 방향 부채꼴만, o.kb는 바깥쪽 넉백 */
@@ -291,6 +293,7 @@ function doAttack(){
   if(k.fin==='wave'||k.fin==='gust')B.pb.push({x:P.x,y:P.y,vx:Math.cos(P.face)*520,vy:Math.sin(P.face)*520,r:26,dmg:14,life:.55,pierce:1,hit:new Set(),col,k:'wave',ang:P.face,purple:k.fin==='gust',green:k.fin==='wave'&&heldOf(P.active)==='eruptio'});
   if(k.fin==='pierce'){lineHit(P.x,P.y,P.face,220,46,14,{kb:80,col});FX.beam([P.x*S,1.1,P.y*S],[(P.x+Math.cos(P.face)*220)*S,1.1,(P.y+Math.sin(P.face)*220)*S],.12,'#ffffff',.9);}
   if(K.emo&&k.fin)emoFinisher(k,K); // 바디움 무기 3타 (js/vadium.js)
+  if(k.fin==='arche')archeFin(); // 아르케 3타 (js/arche.js)
   P.active==='eden'?SFX.slashE():SFX.slashN();
   P.combo=(P.combo+1)%3;
 }
@@ -321,6 +324,7 @@ function wqBuild(){
 }
 document.addEventListener('pointerdown',e=>{if(inp.wqOpen&&!e.target.closest('#wq,#bSwap'))inp.wqOpen=false;},true); // 바깥을 누르면 닫기
 function wqUpdate(){
+  setC($('bArche'),'hide',!archeReady()); // 휴대폰 '공허 개방' 버튼
   const now=performance.now(),el=$('wq');
   if(inp.swHeld&&!inp.swLong&&now-inp.swT0>350){inp.swLong=true;inp.wqOpen=true;} // 휴대폰 길게 누르기
   const open=(inp.xDown&&now-inp.xT0>160)||inp.wqOpen;
@@ -472,6 +476,7 @@ function doSkillQ(){
 function doSkillE(){
   const who=P.active,w=heldOf(who);P.cdE[who]=KIT[w].e.cd;if(B.tut)B.tut.sk++;addUlt(4);setPose('cast',.35);
   if(KIT[w].emo){emoSkillE(w);return;} // 바디움 무기 E (js/vadium.js)
+  if(w==='arche'){archeSkillE();return;} // 아르케 E (js/arche.js)
   if(w==='sentia'){ // 센티아 뇌격: 최대 5체 연쇄 번개 + 경직
     const first=aimFace(320);let src=P;const done=new Set();let n=0;
     if(first){let cur=first;while(cur&&n<5){done.add(cur);FX.bolt(src.x*S,1.3,src.y*S,cur.x*S,1.1,cur.y*S,'#7fdcff',.3);
@@ -523,7 +528,7 @@ function addLink(v){P.link=Math.min(100,P.link+v);}
 function addUlt(v){const k=P.active,was=P.ult[k];P.ult[k]=Math.min(100,P.ult[k]+v);
   if(was<100&&P.ult[k]>=100){emblemPop(k==='eden'?'void':'fusion',k==='eden'?'#b48cff':'#9fdcff',.8);ftxt(P.x,P.y-30,'권능 집중','#7fd4ff',0,2.4);FX.burst(P.x*S,1.2,P.y*S,14,'#7fd4ff',3,.5,.06);}}
 /* 권능 집중 — 궁극기 게이지가 가득 찼거나 궁극기·링크 중일 때 옷의 파란 선이 빛난다 */
-function powerOn(k){return !!(P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
+function powerOn(k){return !!((k==='eden'&&B.arche)||P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
 function doUlt(){
   const k=P.active;P.ult[k]=0;if(B.tut)B.tut.ult++;
   const emo=heldEmo(k);if(emo){emoUltStart(k,emo);return;} // 바디움 무기 = 감정 궁극기 (js/vadium.js)
@@ -542,7 +547,7 @@ function ultFire(k){
   B.shake=Math.max(B.shake,.35);
 }
 function updateUlt(rdt,dt){
-  updateVadFx(dt,B.t);
+  updateVadFx(dt,B.t);updateArche(dt);
   if(B.ucine){B.ucine.t+=rdt;if(B.ucine.t>=B.ucine.dur){const k=B.ucine.who,emo=B.ucine.emo;B.ucine=null;if(emo)emoUltFire(k,emo);else ultFire(k);}}
   const h=B.bigHalo;if(!h)return;h.t+=dt;
   if(h.key==='eden'){
@@ -933,7 +938,7 @@ function render3D(rdt){
   for(const k of ['eden','nesis'])setRigPower(P.rig[k],powerOn(k),t);
   R3.begin(B.cfg);
   drawSky(B.def.arena,B.cfg);
-  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);drawVadFx(t);drawHitbox(t);
+  B.env.draw(t);if(B.def.draw)B.def.draw(t);if(B.db)drawDB(t);drawVadFx(t);drawArche(t);drawHitbox(t);
   if(B.core)B.gen.draw(B.core.x*S,B.core.y*S,t,B.core.hp/B.core.maxhp,B.core.flash>0);
   for(const h of B.haz){const o={r:(h.r||0)*S,r2:(h.r2||0)*S,arc:h.arc,ang:h.ang,len:(h.len||0)*S,w:(h.w||0)*S};
     FX.decal(h.k,h.x*S,h.y*S,o,h.t>0?1-h.t/h.t0:1,'#ff3c5a',h.t<=0);}

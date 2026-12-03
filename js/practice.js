@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.6
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.8
    js/practice.js — 연습장
 
    주인공 무기
@@ -10,6 +10,7 @@
 
    연습장 (타이틀 → 연습장)
      · 화면 왼쪽 '연습장 시스템' 창 (P 키 / 휴대폰은 ⚙ 버튼으로 열고 닫기)
+     · 숫자 키 1~6 = 제한 해제 켜기/끄기 (1 쿨타임 · 2 궁극기 · 3 링크 · 4 체력 · 5 공격력 10배 · 6 타격 범위), X + 숫자 = 무기
          손 무기 · 등(호출) 파트너 바꾸기 · 쿨타임 무제한 · 궁극기 게이지 무한 · 링크 게이지 무한 · 체력 무한 · 공격력 10배
          상대 소환 (허수아비 · 적 무리 · 거구 · 상위 보스 파시스) · 피해량 측정(DPS)
      (최상위 · 최종 보스는 타이틀 → 보스전 — js/bosses.js · js/finalboss.js)
@@ -51,8 +52,8 @@ function pracBuild(){
   let h='<div class="pg"><b>무기 (전투 중 X로 차례로 바꾸기)</b>';
   for(const k of ['eden','nesis']){const [a,b]=PRAC.load[k];
     h+=`<div class="pw"><span style="color:${CH[k].col}">${CH[k].name}</span><label>손<select data-k="${k}" data-s="0">${weaponOptions(k,a,0)}</select></label><label>등 (호출)<select data-k="${k}" data-s="1">${weaponOptions(k,b,1)}</select></label></div>`;}
-  h+='<div class="pinfo" id="pwInfo"></div></div><div class="pg"><b>제한 해제</b>';
-  for(const [k,n] of PRAC_OPTS)h+=`<label class="tg"><input type="checkbox" data-o="${k}"${PRAC.opt[k]?' checked':''}> ${n}</label>`;
+  h+='<div class="pinfo" id="pwInfo"></div></div><div class="pg"><b>제한 해제 · 숫자 키 1~6</b>';
+  PRAC_OPTS.forEach(([k,n],i)=>{h+=`<label class="tg"><input type="checkbox" data-o="${k}"${PRAC.opt[k]?' checked':''}> <span class="pk">${i+1}</span> ${n}</label>`;});
   h+='<div class="prow"><button class="sbtn" data-f="ult">궁극기 채우기</button><button class="sbtn" data-f="link">링크 채우기</button><button class="sbtn" data-f="hp">체력 회복</button></div></div>';
   h+='<div class="pg"><b>상대</b><div class="prow">'+PRAC_FOES.map(([k,n])=>`<button class="sbtn" data-p="${k}">${n}</button>`).join('')+'</div>';
   h+='</div>';
@@ -89,6 +90,9 @@ function pracStats(){
     document.querySelectorAll(`#pracBody select[data-k=${k}]`).forEach(el=>{el.value=PRAC.load[k][+el.dataset.s];});}pracInfo();}
 }
 function pracDamage(d){if(!PRAC.on)return;PRAC.dmg.push([B.t,d]);PRAC.total+=d;PRAC.max=Math.max(PRAC.max,d);}
+/* 숫자 키로 제한 해제 켜기/끄기 (X를 누른 채 숫자는 무기 선택) */
+function pracToggle(i){const o=PRAC_OPTS[i];if(!o||!B)return;const k=o[0];PRAC.opt[k]=!PRAC.opt[k];SFX.ui();
+  toast(o[1]+' '+(PRAC.opt[k]?'켜짐':'꺼짐'));const c=document.querySelector(`#pracBody input[data-o=${k}]`);if(c)c.checked=PRAC.opt[k];}
 function togglePrac(){if(!PRAC.on||!B)return;const el=$('prac');el.classList.toggle('min');if(!el.classList.contains('min'))releaseLock();SFX.ui();}
 $('mPrac').onclick=()=>{audioInit();SFX.ui();startPractice();};
 $('pracT').onclick=e=>{e.stopPropagation();togglePrac();};
