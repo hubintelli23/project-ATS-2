@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.9
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
    js/singulis.js — 싱귤리스(최종 무기) 개방 · 이든 아르케 / 네시스 아나비오시
 
    이든   「공허 개방」 → 아르케     (보이드셰이드가 부서진 뒤 드러난 진정한 성검)
@@ -7,8 +7,8 @@
    거의 마지막에 열리는 능력 — 본편 체험판(0~2막)에서는 잠겨 있다.
    사용할 수 있는 곳: 연습장 · 보스전 · 마스터 모드가 켜져 있을 때 (모든 전투)
 
-   발동: 링크 게이지 100% · R + X (R을 누른 채 X, 또는 X를 누른 채 R) / 휴대폰: 개방 버튼
-         지금 싸우는 캐릭터의 싱귤리스가 열린다 (링크 게이지 전부 사용)
+   발동: 궁극기 게이지 100% · R 0.5초 홀딩 (휴대폰: 궁극기 버튼 길게) — 지금 싸우는 캐릭터의 싱귤리스가 열린다 (궁극기 게이지 사용)
+         단, 링크 게이지가 100%면 R 홀딩은 기존대로 링크 0 (협동 스킬)이 우선이다
    15초 동안 — 손 무기 고정 (X로 못 바꿈) · 파트너 에고 웨폰 둘 다 등 뒤로 · 등 뒤 헤일로 · 권능 집중
      아르케:     3타 공허 초승달 참격 / E 「공허 성참」 / 마무리 「종언의 일섬」
      아나비오시: 3타 봉합 참격(회복) / E 「죽은 시간의 봉합」 / 마무리 「레수렉티오 — 죽은 시간의 제단」(부활·회복)
@@ -32,12 +32,12 @@ const ownerOfSing=id=>id==='arche'?'eden':id==='anabiosi'?'nesis':null;
 function backFor(k,held){return SING_IDS.includes(held)?CH[k].weapons:P.back[k];}
 function singAllowed(){return (typeof PRAC!=='undefined'&&PRAC.on)||!!(B&&B.def&&B.def.bossMode)||SAVE.master.on;}
 function singOn(k){return !!(B&&B.sing&&B.sing[k]);}
-function singReady(){const k=P.active;return !!B&&!singOn(k)&&P.link>=100&&singAllowed()&&P.hp[k]>0;}
+function singReady(){const k=P.active;return !!B&&!singOn(k)&&P.ult[k]>=100&&singAllowed()&&P.hp[k]>0;}
 function startSing(){
   if(!B)return;const k=P.active,S=SING[k];if(singOn(k))return;
   if(!singAllowed()){ftxt(P.x,P.y,'아직 열리지 않은 힘입니다','#c9b6ff',0,2.6);return;}
-  if(P.link<100){ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);return;}
-  P.link=0;const R=P.rig[k];if(!R.wpn[S.id])R.wpn[S.id]=WEAPONS[S.id].build();
+  if(P.ult[k]<100){ftxt(P.x,P.y,'궁극기 게이지 부족','#ffd27a',0,2.6);return;}
+  P.ult[k]=0;const R=P.rig[k];if(!R.wpn[S.id])R.wpn[S.id]=WEAPONS[S.id].build();
   B.sing=B.sing||{};B.sing[k]={t:15,prev:P.held[k]};B.egos=B.egos.filter(g=>g.owner!==k);
   P.held[k]=S.id;setHeld(R,S.id,backFor(k,S.id));P.cdE[k]=0;P.combo=0;P.iT=Math.max(P.iT,1.2);setPose('cast',.8);
   flash(S.col,.5);SFX.link();B.shake=.7;B.hitstop=.12;

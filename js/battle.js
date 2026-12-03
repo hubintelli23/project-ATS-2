@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.9
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -246,11 +246,10 @@ function updatePlayer(dt){
   if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
   if(inp.rCancel){inp.rCancel=false;P.rHold=-1;}
-  if(inp.archeP){inp.archeP=false;startSing();} // R + X: 싱귤리스 개방 (js/singulis.js)
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
-  // 공허 개방이 가능하면 R을 누르는 동안엔 링크 0을 쏘지 않고 뗄 때 판정 (R을 누른 채 X를 누를 시간)
-  if(inp.rDown&&P.rHold>=0&&!singReady()){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;if(P.link>=100)doLink();else ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);}}
-  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5&&P.link>=100){P.rHold=-1;doLink();}if(P.rHold>=0&&singOn(P.active)){P.rHold=-1;singFinish(P.active);}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
+  // R 0.5초 홀딩: 링크 100% → 링크 0 (협동 스킬, 우선) / 아니면 궁극기 100% → 싱귤리스 개방 (js/singulis.js)
+  if(inp.rDown&&P.rHold>=0){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;rHoldAct();}}
+  if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;rHoldAct();}if(P.rHold>=0&&singOn(P.active)){P.rHold=-1;singFinish(P.active);}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
 }
 function aimFace(range){const tg=nearestEnemy(P.x,P.y,range||230);if(tg)P.face=angTo(P,tg);else if(P.moving<.1)P.face=B.camYaw;return tg;}
 /* 범위 공격 공통: (x,y) 중심 반지름 r. arc(라디안)를 주면 face 방향 부채꼴만, o.kb는 바깥쪽 넉백 */
@@ -317,6 +316,12 @@ function doSwap(to){
   const c=KIT[nw].col;FX.ring(P.x*S,P.y*S,.2,1.4,c,.3);FX.burst(P.x*S,1.2,P.y*S,14,c,4,.4,.08);SFX.tag();
   ftxt(P.x,P.y,WEAPONS[nw].name,c,1,2.7);
 }
+function rHoldAct(){
+  if(singOn(P.active))return; // 개방 중 홀딩은 무시 (짧게 = 마무리)
+  if(P.link>=100)doLink();
+  else if(P.ult[P.active]>=100&&singAllowed())startSing();
+  else ftxt(P.x,P.y,P.ult[P.active]>=100?'아직 열리지 않은 힘입니다':'링크 게이지 부족','#c9b6ff',0,2.6);
+}
 /* 무기 빠른 선택 창 — PC: X를 누르고 있으면 뜨고 숫자로 고른다 · 휴대폰: 무기 버튼을 길게 누르면 뜨고 눌러 고른다 */
 function wqBuild(){
   const k=P.active,el=$('wq');let h='';
@@ -327,7 +332,6 @@ function wqBuild(){
 }
 document.addEventListener('pointerdown',e=>{if(inp.wqOpen&&!e.target.closest('#wq,#bSwap'))inp.wqOpen=false;},true); // 바깥을 누르면 닫기
 function wqUpdate(){
-  setC($('bArche'),'hide',!singReady());setT($('bArN'),SING[P.active].open);setT($('bArS'),WEAPONS[SING[P.active].id].name); // 휴대폰 개방 버튼
   const now=performance.now(),el=$('wq');
   if(inp.swHeld&&!inp.swLong&&now-inp.swT0>350){inp.swLong=true;inp.wqOpen=true;} // 휴대폰 길게 누르기
   const open=(inp.xDown&&now-inp.xT0>160)||inp.wqOpen;
@@ -1059,7 +1063,7 @@ function updatePcHud(){
   setT(U('ksQn'),CH[a].q.full);setT(U('ksEn'),KIT[heldOf(a)].e.full);
   cdShow('ksQc',P.cdQ[a]);cdShow('ksEc',P.cdE[a]);cdShow('ksZc',P.cdZ[a]);
   const ul=Math.floor(P.ult[a]);setC(U('ksR'),'full',ul>=100);setC(U('ksR'),'lfull',lk>=100);if(U('ksRg')._p!==ul){U('ksRg')._p=ul;U('ksRg').style.setProperty('--p',ul+'%');}
-  setT(U('ksRp'),ul+'%');setT(U('ksRn'),ultName(a));setT(U('ksL'),'길게: 링크 0 '+lk+'%');setT(U('ksH'),P.hz>8?'공중':'');
+  setT(U('ksRp'),ul+'%');setT(U('ksRn'),ultName(a));setT(U('ksL'),P.link<100&&singReady()?'길게: '+SING[a].open:'길게: 링크 0 '+lk+'%');setT(U('ksH'),P.hz>8?'공중':'');
 }
 
 /* ---------- 헤일로 보기 (마스터 모드) ---------- */
