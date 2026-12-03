@@ -5,17 +5,24 @@
 'use strict';
 /* 파일 점검 — GitHub에 일부 파일만 올렸을 때 무엇이 빠졌는지 타이틀 화면에 알려 준다 */
 (function fileCheck(){
-  const NEED=[['assets/images.js','IMAGES'],['assets/weapons.js','WEAPONS'],['assets/avatars.js','AVATARS'],['assets/effects.js','FX'],['assets/halos.js','HALOS'],
-    ['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS'],['js/core.js','SAVE'],['js/story.js','SCRIPT'],['js/battle.js','BATTLES'],['js/vadium.js','EMO_ULT'],
-    ['js/singulis.js','SING'],['js/bosses.js','TOP_BOSSES'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','PRAC']];
-  const miss=[];for(const [f,g] of NEED){let ok=false;try{ok=eval('typeof '+g)!=='undefined';}catch(e){}if(!ok)miss.push(f);}
-  const errs=(window.__loadErr||[]).slice(0,6);
+  // [파일, 이 파일이 최신(v0.9.10 이상)이면 있어야 하는 것]
+  const NEED=[['assets/images.js',"IMAGES.weapons&&IMAGES.weapons.anabiosi"],['assets/weapons.js',"WEAPONS.anabiosi"],['assets/avatars.js',"setRigPower"],
+    ['assets/effects.js','FX'],['assets/halos.js','HALOS'],['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS'],
+    ['js/core.js',"clearPresses.toString().includes('pickW')"],['js/story.js','masterRefresh'],['js/battle.js','rHoldAct'],['js/vadium.js','ultName'],
+    ['js/singulis.js','singAllowed'],['js/bosses.js','dbPress'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','pracToggle']];
+  const miss=[];for(const [f,g] of NEED){let ok=false;try{ok=!!eval(g);}catch(e){}if(!ok)miss.push(f);}
+  window.__fileMiss=miss;showFileErr();
+})();
+function showFileErr(){
+  const miss=window.__fileMiss||[],errs=(window.__loadErr||[]).slice(-6);
   if(!miss.length&&!errs.length)return;
   const el=document.getElementById('fileErr');
-  el.innerHTML='<b>파일 점검 — 일부 파일이 없거나 버전이 섞여 있어요</b>'+(miss.length?'<div>빠졌거나 못 불러온 파일: '+miss.join(', ')+'</div>':'')+
-    (errs.length?'<div>오류: '+errs.join('<br>')+'</div>':'')+'<small>zip 안의 파일을 모두 같은 버전으로 올린 뒤 새로고침(Ctrl+F5) 해 주세요. 휴대폰은 탭을 닫고 다시 열어 주세요.</small>';
-  el.classList.remove('hide');
-})();
+  el.innerHTML='<b>파일 점검 — 일부 파일이 없거나 예전 버전이에요</b>'+(miss.length?'<div>빠졌거나 예전 버전인 파일: '+miss.join(', ')+'</div>':'')+
+    (errs.length?'<div>오류: '+errs.join('<br>')+'</div>':'')+'<small>이 파일들을 zip 안의 것으로 다시 올린 뒤 새로고침(Ctrl+F5) 해 주세요. 휴대폰은 탭을 닫고 다시 열어 주세요. 상자를 누르면 닫혀요.</small>';
+  el.classList.remove('hide');el.onclick=()=>el.classList.add('hide');
+}
+// 실행 중 오류(연습장 진입 등)도 화면에 표시
+addEventListener('error',e=>{if(e.filename)setTimeout(showFileErr,0);});
 (function boot(){
   let ok=false;
   try{ok=R3.init(glc);}catch(e){console.error(e);ok=false;}
