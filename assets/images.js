@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    assets/images.js — 이미지 목록 (인물 일러스트 · 무기 · 문양)
 
    새 이미지 추가 방법
@@ -59,11 +59,11 @@ const IMAGES={
     letia:{name:'레티아',file:'chars/letia.webp'},
     recto:{name:'렉토',file:'chars/recto.webp'},
     lugos:{name:'루고스',file:'chars/lugos.webp',sub:'분노의 레비스',faction:'anger'},
-    luminas:{name:'루미나스',file:'chars/luminas.webp'},
+    luminas:{name:'루미나스',file:'chars/luminas.webp',sub:'기쁨의 바디움',faction:'joy'},
     majes:{name:'마제스',file:'chars/majes.webp'},
     mattus:{name:'매투스',file:'chars/mattus.webp',sub:'두려움의 레비스',faction:'fear'},
     miserus:{name:'미세루스',file:'chars/miserus.webp'},
-    ventus:{name:'벤투스',file:'chars/ventus.webp'},
+    ventus:{name:'벤투스',file:'chars/ventus.webp',sub:'교만의 바디움',faction:'pride'},
     sevitus:{name:'세비투스',file:'chars/sevitus.webp'},
     super:{name:'슈페르',file:'chars/super.webp'},
     stilla:{name:'스틸라',file:'chars/stilla.webp'},
@@ -71,12 +71,12 @@ const IMAGES={
     epitaph:{name:'에피타프',file:'chars/epitaph.webp'},
     exodus:{name:'엑소더스',file:'chars/exodus.webp'},
     elegia:{name:'엘레기아',file:'chars/elegia.webp'},
-    ignis:{name:'이그니스',file:'chars/ignis.webp'},
+    ignis:{name:'이그닉스',file:'chars/ignis.webp',sub:'분노의 바디움',faction:'anger'},
     index:{name:'인덱스',file:'chars/index.webp'},
-    zelida:{name:'젤리다',file:'chars/zelida.webp'},
+    zelida:{name:'젤리다',file:'chars/zelida.webp',sub:'슬픔의 바디움',faction:'sorrow'},
     jubilo:{name:'쥬빌로',file:'chars/jubilo.webp'},
     cardo:{name:'카르도',file:'chars/cardo.webp'},
-    terror:{name:'테로르',file:'chars/terror.webp'},
+    terror:{name:'테로르',file:'chars/terror.webp',sub:'두려움의 바디움',faction:'fear'},
     tremor:{name:'트레모르',file:'chars/tremor.webp'},
     tristatia:{name:'트리스타티아',file:'chars/tristatia.webp',sub:'슬픔의 파레스',faction:'sorrow'},
     tibor:{name:'티보르',file:'chars/tibor.webp',sub:'두려움의 파레스',faction:'fear'},

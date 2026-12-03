@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    assets/weapons.js — 무기 · 아티팩트
 
    새 무기 추가 방법
@@ -101,7 +101,7 @@ WEAPONS.morBlade={name:'종말의 대검',owner:'모르',desc:'예정된 종말�
   }};
 WEAPONS.needle={name:'강림의 금속 바늘',owner:'파시스',desc:'파시스의 날개를 이루는 금속 바늘. 공간을 꿰매는 살상 무기.',trail:'#f0d8ff',rest:[0,0,0],
   build(){return Node(MESH.get('w_needle',()=>GEO.merge(GEO.cone(.035,1.2,6,'#efe6ff').rx(Math.PI).tr(0,-.6,0))),{});}};
-/* 사신의 낫 — 아포칼립스 아누비스 (v0.9.0) */
+/* 사신의 낫 — 아포칼립스 아누비스 (v0.9.4) */
 WEAPONS.anubisScythe={name:'사신의 낫',owner:'아누비스',desc:'존재의 끝을 집행하는 아포칼립스의 낫. 닿은 것을 회색 먼지로 되돌린다.',trail:'#c8ccda',rest:[2.3,0,0.2],
   build(){
     const n=Node(MESH.get('w_anu_s',()=>{const g=GEO.merge(GEO.cyl(.03,.03,2.1,8,'#16161c').tr(0,-.6,0),GEO.box(.08,.08,.08,'#4a4e5a').tr(0,.45,0));
@@ -112,32 +112,25 @@ WEAPONS.anubisScythe={name:'사신의 낫',owner:'아누비스',desc:'존재의 
 
 
 /* ==================================================================
-   감정의 에고 웨폰 15종 (v0.9.0) — 우니타스 몰레스·파레스·레비스 지휘관들의 무기
-   몰레스(M) = 중량급 대검 · 파레스(P) = 정교한 검 · 레비스(L) = 가볍고 빠른 검
-   연습장에서 이든이 모두 사용할 수 있다. 모양은 assets/img/weapons/ 일러스트를 따른다.
-   EMO_WEAPONS[아이디] = {emo, tier, owner, blade(칼날색), glow(빛), guard(가드색), shape}
+   바디움의 에고 웨폰 5종 (v0.9.4) — 감정마다 하나씩
+   바디움(Vadium, 저당·계약): 에고 웨폰이나 마검에 감정과 영혼을 저당 잡힌 존재들.
+   이든이 흡수한 바디움 마검의 힘 — 에고 웨폰 이름 = 바디움 이름.
+   이든은 X 키로 센티아 → 센수스 → 이그닉스 → 테로르 → 젤리다 → 루미나스 → 벤투스 를 차례로 바꿔 든다.
+   (우니타스 몰레스·파레스·레비스의 무기는 그 인물들 전용 — 일러스트는 도감에만)
+   EMO_WEAPONS[아이디] = {emo, style, owner, blade(칼날색), glow(빛), guard(가드색), shape}
+     style: heavy(묵직한 대검) · precise(정교한 검) · swift(빠른 검)
      shape: great(대검) · sword(곧은 검) · curve(휜 도) · crystal(결정 검) · twin(쌍검)
    ================================================================== */
-const EMO_INFO={joy:{n:'기쁨',col:'#ffd86a'},anger:{n:'분노',col:'#ff5a3a'},fear:{n:'공포',col:'#b46cff'},sorrow:{n:'슬픔',col:'#7fd8ff'},pride:{n:'교만',col:'#6aff7a'}};
+const EMO_INFO={anger:{n:'분노',col:'#ff5a3a'},fear:{n:'두려움',col:'#b46cff'},sorrow:{n:'슬픔',col:'#7fd8ff'},joy:{n:'기쁨',col:'#ffd86a'},pride:{n:'교만',col:'#5affb0'}};
 const EMO_WEAPONS={
-  exultance:{emo:'joy',tier:'M',owner:'액슐탄스',shape:'great',blade:'#d6e6f4',glow:'#9fd8ff',guard:'#f0c040'},
-  gaudium:{emo:'joy',tier:'P',owner:'가우디움',shape:'sword',blade:'#fff6e2',glow:'#ffe9a8',guard:'#e8c060'},
-  ella:{emo:'joy',tier:'L',owner:'엘라',shape:'sword',blade:'#fff4c8',glow:'#8ff4ff',guard:'#f2c84a',short:1},
-  furor:{emo:'anger',tier:'M',owner:'푸로르',shape:'great',blade:'#3a2620',glow:'#ff6a1a',guard:'#2a1a16',chain:1},
-  ira:{emo:'anger',tier:'P',owner:'이라',shape:'sword',blade:'#5a1a10',glow:'#ff4a1a',guard:'#2a1210',wide:1},
-  lugos:{emo:'anger',tier:'L',owner:'루고스',shape:'crystal',blade:'#d2f2ff',glow:'#7fe0ff',guard:'#9fdcff'},
-  favor:{emo:'fear',tier:'M',owner:'파보르',shape:'great',blade:'#2a2234',glow:'#b05aff',guard:'#4a4458',slim:1},
-  tibor:{emo:'fear',tier:'P',owner:'티보르',shape:'curve',blade:'#1a1020',glow:'#c04aff',guard:'#2a1a30',jag:1},
-  mattus:{emo:'fear',tier:'L',owner:'매투스',shape:'curve',blade:'#3a2a48',glow:'#c08aff',guard:'#8a8a9a'},
-  lugus:{emo:'sorrow',tier:'M',owner:'루구스',shape:'great',blade:'#2a0a10',glow:'#ff3a4a',guard:'#1a1016'},
-  tristatia:{emo:'sorrow',tier:'P',owner:'트리스타티아',shape:'crystal',blade:'#c8f6ff',glow:'#7fe8ff',guard:'#2a3a48'},
-  lacri:{emo:'sorrow',tier:'L',owner:'라크리',shape:'twin',blade:'#d8f2ff',glow:'#9fdcff',guard:'#7ab8e8'},
-  festadium:{emo:'pride',tier:'M',owner:'페스타디움',shape:'great',blade:'#1e3a24',glow:'#5aff7a',guard:'#2a3a2e',flame:1},
-  arrogant:{emo:'pride',tier:'P',owner:'아르간트',shape:'curve',blade:'#2a3a2a',glow:'#7aff5a',guard:'#c8d0c0',long:1},
-  altus:{emo:'pride',tier:'L',owner:'알투스',shape:'curve',blade:'#1a2a1a',glow:'#5aff4a',guard:'#2a2a2a'},
+  ignis:{emo:'anger',style:'heavy',owner:'이그닉스',shape:'great',blade:'#2a1612',glow:'#ff4a1a',guard:'#3a1a14',flame:1,chain:1},
+  terror:{emo:'fear',style:'precise',owner:'테로르',shape:'curve',blade:'#16101e',glow:'#b46cff',guard:'#2a1a34',jag:1,long:1},
+  zelida:{emo:'sorrow',style:'swift',owner:'젤리다',shape:'crystal',blade:'#d8f4ff',glow:'#8fe8ff',guard:'#6ab0d8'},
+  luminas:{emo:'joy',style:'precise',owner:'루미나스',shape:'sword',blade:'#fff6dc',glow:'#ffd86a',guard:'#e8b840',wide:1},
+  ventus:{emo:'pride',style:'swift',owner:'벤투스',shape:'twin',blade:'#1e2e28',glow:'#5affb0',guard:'#2a3a34'},
 };
 function emoWeaponBuild(id,o){
-  const L=o.shape==='great'?1.4:o.long?1.25:o.short?.82:1.0,K='w_emo_'+id;
+  const L=o.shape==='great'?1.4:o.long?1.25:o.short?.82:1.0,K='w_vad_'+id;
   const h=Node(MESH.get(K+'_h',()=>{const big=o.shape==='great';const g=GEO.merge(GEO.cyl(big?.026:.02,big?.026:.02,big?.34:.22,8,o.guard).tr(0,big?.17:.11,0),
       GEO.box(big?.38:o.shape==='curve'?.08:.22,.045,.07,o.guard),GEO.sph(big?.035:.026,8,o.glow).tr(0,big?.35:.23,0));
     if(o.emo==='joy'&&big){g.add(GEO.box(.14,.1,.02,'#f0c040').rz(.5).tr(.2,.06,0));g.add(GEO.box(.14,.1,.02,'#f0c040').rz(-.5).tr(-.2,.06,0));}
@@ -154,8 +147,8 @@ function emoWeaponBuild(id,o){
   return h;
 }
 for(const id in EMO_WEAPONS){const o=EMO_WEAPONS[id],big=o.shape==='great';
-  WEAPONS[id]={name:(IMAGES.weapons[id]&&IMAGES.weapons[id].name)||id,owner:o.owner,emo:o.emo,tier:o.tier,icon:o.emo,img:id,
-    desc:EMO_INFO[o.emo].n+'의 '+({M:'몰레스',P:'파레스',L:'레비스'})[o.tier]+' '+o.owner+'의 에고 웨폰.',
+  WEAPONS[id]={name:o.owner,owner:'이든 (바디움 '+o.owner+'의 힘)',emo:o.emo,style:o.style,icon:o.emo,
+    desc:EMO_INFO[o.emo].n+'의 바디움 '+o.owner+'의 힘이 담긴 에고 웨폰.',
     trail:o.glow,rest:big?[2.55,0,0.2]:[-0.5,0,0.15],kind:big?'great':'dual',back:big?{p:[.12,.74,-.2],r:[.12,0,-.38]}:{p:[.14,.7,-.17],r:[.15,0,-.5]},
     build(){return emoWeaponBuild(id,o);},
     update(n,t){const g=n.ch[1];if(g)g.tint[3]=.25+.15*Math.sin(t*(o.tier==='L'?14:8));const f=n.ch[2];if(f){f.s[0]=1+.15*Math.sin(t*17);f.tint[3]=.22+.1*Math.sin(t*11);}}};}

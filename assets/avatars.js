@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.4
    assets/avatars.js — 아바타 캐릭터 (주인공 · 아군 · 적 · 보스)
 
    새 캐릭터 추가 방법
@@ -79,10 +79,11 @@ function equip(R,wid,where,extra){
 
 /* 두 무기를 가진 캐릭터: 하나는 손에, 하나는 등에. setHeld 로 바꿔 쥔다 */
 function equipPair(R,ids,held){R.wpn={};for(const id of ids)R.wpn[id]=WEAPONS[id].build();setHeld(R,held||ids[0]);}
-function setHeld(R,id){
+function setHeld(R,id,back){ // back을 주면 그 무기만 등에 멘다 (나머지는 넣어 둠)
   for(const w of R.weapons){const host=w.where==='back'?R.torso:R.handR,i=host.ch.indexOf(w.node);if(i>=0)host.ch.splice(i,1);}
   R.weapons=[];
   for(const wid in R.wpn){const n=R.wpn[wid],d=WEAPONS[wid];n.vis=true;
+    if(back&&wid!==id&&wid!==back)continue;
     if(wid===id){n.p=[0,0,0];n.r=d.rest.slice();R.handR.ch.push(n);R.weapons.push({node:n,def:d,where:'R'});}
     else{const b=d.back||{p:[.14,.7,-.17],r:[.15,0,-.5]};n.p=b.p.slice();n.r=b.r.slice();R.torso.ch.push(n);R.weapons.push({node:n,def:d,where:'back'});}}
   R.held=id;R.kind=WEAPONS[id].kind||null;
@@ -146,7 +147,7 @@ AVATARS.contusus={name:'콘투수스',kind:'chop',shadow:.42, // 검은 머리+�
 AVATARS.tumultus={name:'투몰투스',kind:'spear',shadow:.42, // 검붉은 머리 · 붉은 롱코트 · 검은 상의 · 갈색 부츠
   build(){const R=humanoid({key:'tumultus',skin:'#f2dcd2',hair:'#141016',streak:'#d0203a',hairLong:.46,coat:'#7a1420',coat2:'#141216',pants:'#151316',tail:'#6a1420',neon:'#ff4a5a',eye:'#ff5a7a',sleeve:'#7a1420',glove:'#f2dcd2',boots:'#5a3a26'});equip(R,'spear','R');return R;}};
 
-/* ================= 최상위 보스 · 신들의 화신체 (v0.9.0) ================= */
+/* ================= 최상위 보스 · 신들의 화신체 (v0.9.4) ================= */
 /* 카오스 - 타아마트 (테흠의 화신체): 정제된 차가운 인간형, 백옥 피부, 핏빛 인과의 창을 등 뒤에 띄운다 */
 AVATARS.tiamat={name:'카오스 - 타아마트',kind:'cast',shadow:.6,
   build(){
