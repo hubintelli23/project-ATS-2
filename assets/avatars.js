@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
    assets/avatars.js — 아바타 캐릭터 (주인공 · 아군 · 적 · 보스)
 
    새 캐릭터 추가 방법
@@ -135,6 +135,13 @@ AVATARS.eden={
       neon:'#4fc8ff',power:1,eye:'#a98bff',collar:'#23232f',glove:'#1a1a22'});
     equipPair(R,['sentia','sensus']);return R;},
 };
+/* 여성 이든 (v0.10.0 · 임시 모델) — 검은 높은 번 머리, 크롭 재킷 + 검은 긴 이너 소매, 조거 카고 팬츠, 보라 권능 라인 */
+AVATARS.eden_f={
+  name:'대행자 이든',kind:'dual',heavy:'spin',shadow:.42,
+  build(){const R=humanoid({key:'eden_f',skin:'#f4e4da',hair:'#131319',bun:1,coat:'#1b1b23',coat2:'#26262f',pants:'#15151b',
+      neon:'#a874ff',power:1,eye:'#a98bff',collar:'#26262f',sleeve:'#111116',glove:'#1a1a22',boots:'#0e0e12',bulk:.9,scale:.96});
+    equipPair(R,['sentia','sensus']);return R;},
+};
 AVATARS.nesis={
   name:'집행자 네시스',kind:'great',heavy:'slam',shadow:.45,
   build(){const R=humanoid({key:'nesis',skin:'#f4e6de',hair:'#eef2f8',streak:'#3b9dff',bun:1,hairLong:.36,coat:'#e9eef6',coat2:'#3b6fd8',pants:'#1d2333',
@@ -148,6 +155,15 @@ AVATARS.contusus={name:'콘투수스',kind:'chop',shadow:.42, // 검은 머리+�
   build(){const R=humanoid({key:'contusus',skin:'#ecd6c8',hair:'#121014',hairTip:'#8a1a28',hairLong:.42,coat:'#1c1a1f',coat2:'#5a1824',pants:'#1a161a',tail:'#1c1a1f',neon:'#c43a4a',eye:'#e8b060',collar:'#1c1a1f',glove:'#2a1a1c',boots:'#141216'});equip(R,'blade','R');return R;}};
 AVATARS.tumultus={name:'투몰투스',kind:'spear',shadow:.42, // 검붉은 머리 · 붉은 롱코트 · 검은 상의 · 갈색 부츠
   build(){const R=humanoid({key:'tumultus',skin:'#f2dcd2',hair:'#141016',streak:'#d0203a',hairLong:.46,coat:'#7a1420',coat2:'#141216',pants:'#151316',tail:'#6a1420',neon:'#ff4a5a',eye:'#ff5a7a',sleeve:'#7a1420',glove:'#f2dcd2',boots:'#5a3a26'});equip(R,'spear','R');return R;}};
+
+/* 푸로르 (v0.11.0): 짙은 갈색 흐트러진 긴 웨이브 · 검은 택티컬 크롭 재킷(하네스) · 카고 조거 · 대검 */
+AVATARS.furor={name:'푸로르',kind:'great',heavy:'slam',shadow:.5,
+  build(){const R=humanoid({key:'furor',skin:'#f0dccf',hair:'#3a2418',hairLong:.6,coat:'#16151a',coat2:'#2a1a1a',pants:'#1a1a1e',neon:'#ff4d4d',eye:'#c0502a',bulk:1.02,scale:1.0,glove:'#1a1a1e',boots:'#121214'});equip(R,'furorBlade','R');return R;}};
+/* 이라 (v0.11.0): 붉은 중장발 · 검은 필드 재킷(붉은 파이핑) · 회색 터틀넥 · 직검 */
+AVATARS.ira={name:'이라',kind:'dual',shadow:.42,
+  build(){const R=humanoid({key:'ira',skin:'#f2e0d6',hair:'#b0202a',hairLong:.4,coat:'#18171c',coat2:'#c43040',pants:'#2e2e34',neon:'#ff5c5c',eye:'#e0a040',collar:'#5a5a62',boots:'#121214'});equip(R,'iraBlade','R');return R;}};
+AVATARS.unitas={name:'우니타스 대원',kind:'chop',shadow:.42,
+  build(){const R=humanoid({key:'unitas',skin:'#ecd6c8',hair:'#2a2228',hairLong:.3,coat:'#1c1a1f',coat2:'#5a1824',pants:'#1a161a',neon:'#c43a4a',eye:'#d08a5a',boots:'#141216'});equip(R,'blade','R');return R;}};
 
 /* ================= 최상위 보스 · 신들의 화신체 (v0.9.11) ================= */
 /* 카오스 - 타아마트 (테흠의 화신체): 정제된 차가운 인간형, 백옥 피부, 핏빛 인과의 창을 등 뒤에 띄운다 */
@@ -187,8 +203,8 @@ AVATARS.chainpost={name:'흑색 사슬 말뚝',kind:'beast',shadow:.5,
   anim(R,s){R.post.r=[0,(s.t||0)*.3,0];},
 };
 /* ================= 관찰자 (컷신용) ================= */
-AVATARS.karo={name:'카로',kind:'cast',shadow:.4,build(){return humanoid({key:'karo',skin:'#1a1420',hair:'#0c0910',hairLong:.4,coat:'#120d18',pants:'#0a070d',tail:'#120d18',skirt:1,eye:'#d08cff'});}};
-AVATARS.osa={name:'오사',kind:'cast',shadow:.45,build(){return humanoid({key:'osa',skin:'#1a1420',hair:'#0c0910',coat:'#120d18',pants:'#0a070d',eye:'#b07cff',bulk:1.2,scale:1.1});}};
+AVATARS.karo={name:'신체 변형의 피조물',kind:'cast',shadow:.4,build(){return humanoid({key:'karo',skin:'#1a1420',hair:'#0c0910',hairLong:.4,coat:'#120d18',pants:'#0a070d',tail:'#120d18',skirt:1,eye:'#d08cff'});}};
+AVATARS.osa={name:'골격 비대의 피조물',kind:'cast',shadow:.45,build(){return humanoid({key:'osa',skin:'#1a1420',hair:'#0c0910',coat:'#120d18',pants:'#0a070d',eye:'#b07cff',bulk:1.2,scale:1.1});}};
 
 /* ================= 적 ================= */
 /* 시뮬레이션 홀로그램 (게임이 반투명·발광으로 그린다) */
@@ -244,10 +260,10 @@ AVATARS.minion={name:'금속 사도',kind:'beast',shadow:.35,
 };
 
 /* ================= 보스 ================= */
-AVATARS.abi={name:'아비',kind:'spear',shadow:.45,
+AVATARS.abi={name:'심연의 피조물',kind:'spear',shadow:.45,
   build(){const R=humanoid({key:'abi',skin:'#efe0f5',hair:'#3a1f5c',hairLong:.55,coat:'#2a1640',coat2:'#4b2a7a',pants:'#1a0e28',tail:'#2a1640',skirt:1,eye:'#d9a8ff',neon:'#b46cff',sleeve:'#2a1640'});
     equip(R,'abiSpear','R');return R;}};
-AVATARS.mor={name:'모르',kind:'great',heavy:'slam',shadow:.7,
+AVATARS.mor={name:'종말의 피조물',kind:'great',heavy:'slam',shadow:.7,
   build(){const R=humanoid({key:'mor',skin:'#d8ccd8',hair:'#3a3a48',helmet:'#14141c',coat:'#14141c',coat2:'#2a2a36',pants:'#0e0e14',tail:'#14141c',skirt:1,eye:'#b46cff',neon:'#8a5cff',bulk:1.3,scale:1.3,plates:'#2a2a36'});
     equip(R,'morBlade','R');return R;}};
 AVATARS.phasis={name:'파시스',kind:'cast',shadow:.6,
@@ -283,6 +299,7 @@ function setRigPower(R,on,t){
   for(const n of R.pw){n.vis=on;if(on){n.tint[0]=R.pwCol[0]*k+.15*k;n.tint[1]=R.pwCol[1]*k+.15*k;n.tint[2]=R.pwCol[2]*k+.15*k;}}
 }
 function makeAvatar(id){
+  if(id==='eden'&&typeof SAVE!=='undefined'&&SAVE.gender==='f')id='eden_f'; // 이든 성별
   const d=AVATARS[id];const R=d.build();R.def=d;R.id=id;return R;
 }
 function animateAvatar(R,s){

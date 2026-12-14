@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
    assets/weapons.js — 무기 · 아티팩트
 
    새 무기 추가 방법
@@ -81,19 +81,23 @@ WEAPONS.klausroom={
     return n;
   },
 };
-WEAPONS.axe={name:'분노의 전투 도끼',owner:'렉소르',desc:'분노의 우니타스 대장 렉소르의 도끼.',trail:'#ff6b5b',rest:[-0.4,0,0],
+WEAPONS.axe={name:'분노의 전투 도끼',owner:'우니타스 대원',desc:'분노의 우니타스 대원의 도끼.',trail:'#ff6b5b',rest:[-0.4,0,0],
   build(){return Node(MESH.get('w_axe',()=>GEO.merge(GEO.cyl(.03,.03,1.1,8,'#4a3326').tr(0,-.45,0),GEO.box(.04,.32,.3,'#c9ced8').tr(0,-.85,.14),GEO.box(.045,.34,.03,'#ff6b5b').tr(0,-.85,.3))));}};
-WEAPONS.blade={name:'분노의 장검',owner:'콘투수스',desc:'',trail:'#ff8f6b',rest:[-0.5,0,0],
+WEAPONS.furorBlade={name:'분노의 대검',owner:'푸로르',desc:'분노의 몰레스 푸로르의 대검.',trail:'#ff4d4d',rest:[2.4,0,0.2],
+  build(){return Node(MESH.get('w_furor',()=>GEO.merge(hilt(.34,'#2a1a1a',.36,'#ff4d4d'),bladeGeo(1.5,.24,.05,'#3a3e46','#ff4d4d'))));}};
+WEAPONS.iraBlade={name:'분노의 직검',owner:'이라',desc:'분노의 파레스 이라의 직검.',trail:'#ff5c5c',rest:[-0.5,0,0],
+  build(){return Node(MESH.get('w_ira',()=>GEO.merge(hilt(.18,'#1c1414',.16,'#ff5c5c'),bladeGeo(.95,.06,.016,'#e2e6ee'))));}};
+WEAPONS.blade={name:'분노의 장검',owner:'우니타스 대원',desc:'',trail:'#ff8f6b',rest:[-0.5,0,0],
   build(){return Node(MESH.get('w_blade',()=>GEO.merge(hilt(.18,'#3a2622',.16,'#ff8f6b'),bladeGeo(.85,.07,.018,'#d9dde6'))));}};
-WEAPONS.spear={name:'분노의 창',owner:'투몰투스',desc:'',trail:'#ffa07a',rest:[-0.3,0,0],
+WEAPONS.spear={name:'분노의 창',owner:'우니타스 대원',desc:'',trail:'#ffa07a',rest:[-0.3,0,0],
   build(){return Node(MESH.get('w_spear',()=>GEO.merge(GEO.cyl(.025,.025,1.8,8,'#3a2a22').tr(0,-.6,0),GEO.cone(.05,.3,8,'#d9dde6').rx(Math.PI).tr(0,-1.65,0),GEO.box(.1,.03,.03,'#ffa07a').tr(0,-1.45,0))));}};
-WEAPONS.abiSpear={name:'심연의 창',owner:'아비',desc:'공간을 왜곡해 잔상을 남기는 창. 강림의 초석: 끝없는 심연.',trail:'#c98cff',rest:[-0.2,0,0],
+WEAPONS.abiSpear={name:'심연의 창',owner:'심연의 피조물',desc:'공간을 왜곡해 잔상을 남기는 창. 강림의 초석: 끝없는 심연.',trail:'#c98cff',rest:[-0.2,0,0],
   build(){
     const n=Node(MESH.get('w_abi',()=>GEO.merge(GEO.cyl(.022,.022,2.1,8,'#2a1640').tr(0,-.7,0),GEO.cone(.07,.45,8,'#f3e6ff').rx(Math.PI).tr(0,-1.95,0),GEO.torus(.06,.015,10,6,'#b46cff').tr(0,-1.6,0))));
     addTo(n,Node(MESH.get('w_abi_g',()=>GEO.cone(.12,.6,8,'#b46cff').rx(Math.PI).tr(0,-1.95,0)),{mode:2,tint:[1,1,1,.5]}));
     return n;
   }};
-WEAPONS.morBlade={name:'종말의 대검',owner:'모르',desc:'예정된 종말을 내려치는 칠흑의 대검.',trail:'#ffb36b',rest:[2.4,0,0.2],
+WEAPONS.morBlade={name:'종말의 대검',owner:'종말의 피조물',desc:'예정된 종말을 내려치는 칠흑의 대검.',trail:'#ffb36b',rest:[2.4,0,0.2],
   build(){
     const n=Node(MESH.get('w_mor',()=>GEO.merge(hilt(.4,'#16161e',.42,'#3a3a4a'),bladeGeo(1.75,.3,.06,'#2a2a36','#5a5a6e'))));
     addTo(n,Node(MESH.get('w_mor_r',()=>GEO.merge(GEO.box(.04,.12,.07,'#b46cff').tr(0,-.4,0),GEO.box(.04,.12,.07,'#b46cff').tr(0,-.8,0),GEO.box(.04,.12,.07,'#b46cff').tr(0,-1.2,0))),{mode:1}));
