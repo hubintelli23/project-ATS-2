@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -40,17 +40,17 @@ const ET={
   spitter:{name:'침식 폴른',hp:50,r:15,spd:95,ai:'spitter',dmg:15,col:'#a17bd6',hgt:1.8},
   brute:{name:'침식체 · 금속 외피',hp:260,r:30,spd:72,ai:'brute',dmg:34,col:'#7d8597',armor:.65,heavy:1,hgt:2.9},
   minion:{name:'금속 사도',hp:58,r:13,spd:170,ai:'chaser',dmg:12,col:'#c9b6ff',lunge:1,hgt:1.5},
-  abi:{name:'아비',sub:'강림의 초석 부하 · 심연',hp:1400,r:22,spd:205,ai:'abi',boss:1,col:'#b46cff',heavy:1,hgt:2.1},
-  mor:{name:'모르',sub:'강림의 초석 부하 · 종말',hp:1850,r:32,spd:115,ai:'mor',boss:1,col:'#77788f',armor:.8,heavy:1,hgt:2.6},
-  phasis:{name:'파시스',sub:'제 5 초석 · 강림의 초석',hp:3600,r:34,spd:80,ai:'phasis',boss:1,col:'#c084fc',heavy:1,hgt:3.3},
+  abi:{name:'심연의 피조물',sub:'강림의 초석 파시스의 하급 피조물',hp:1400,r:22,spd:205,ai:'abi',boss:1,col:'#b46cff',heavy:1,hgt:2.1},
+  mor:{name:'종말의 피조물',sub:'강림의 초석 파시스의 하급 피조물',hp:1850,r:32,spd:115,ai:'mor',boss:1,col:'#77788f',armor:.8,heavy:1,hgt:2.6},
+  phasis:{name:'파시스',sub:'테흠의 제3 초석 · 강림의 초석',hp:3600,r:34,spd:80,ai:'phasis',boss:1,col:'#c084fc',heavy:1,hgt:3.3},
 };
-const ALLY_DEF={'렉소르':{av:'rexor',c:'#ff6b5b',hp:360,r:17},'콘투수스':{av:'contusus',c:'#ff8f6b',hp:280,r:14},'투몰투스':{av:'tumultus',c:'#ffa07a',hp:280,r:14}};
+const ALLY_DEF={'푸로르':{av:'furor',c:'#ff4d4d',hp:360,r:17},'이라':{av:'ira',c:'#ff5c5c',hp:300,r:14},'우니타스 대원':{av:'unitas',c:'#ff8f6b',hp:260,r:14}};
 const BATTLES={
   tut:{arena:'chamber',w:1200,h:900,allies:[],obj:'에테르 챔버 — 전투 시뮬레이션'},
-  outpost:{arena:'outpost',w:1500,h:1100,allies:['렉소르','콘투수스','투몰투스'],core:true,
+  outpost:{arena:'outpost',w:1500,h:1100,allies:['푸로르','이라','우니타스 대원'],core:true,
     waves:[[['claw',7]],[['claw',6],['spitter',4]],[['claw',6],['spitter',3],['brute',2]]],obj:'방어막 발생기를 지켜라'},
-  abimor:{arena:'waste',w:1500,h:1100,allies:['렉소르','콘투수스','투몰투스'],bosses:['abi','mor'],obj:'강림의 초석의 사자를 처치하라'},
-  phasis:{arena:'phasis',w:1500,h:1100,allies:['렉소르','콘투수스','투몰투스'],bosses:['phasis'],obj:'제 5 초석 파시스를 처치하라'},
+  abimor:{arena:'waste',w:1500,h:1100,allies:['푸로르','이라','우니타스 대원'],bosses:['abi','mor'],obj:'강림의 초석의 사자를 처치하라'},
+  phasis:{arena:'phasis',w:1500,h:1100,allies:['푸로르','이라','우니타스 대원'],bosses:['phasis'],obj:'테흠의 제3 초석 파시스를 처치하라'},
 };
 
 let B=null,P=null;
@@ -83,7 +83,7 @@ function startBattle(id){
   $('banner').classList.remove('on');$('barks').innerHTML='';
   if(id==='abimor')setTimeout(()=>B&&bark('이든','...온다! 전원, 전투 배치!'),400);
   if(id==='phasis'){SFX.boss();setTimeout(()=>B&&bark('파시스','가소롭구나. 창조의 숨결이 닿은 금속을 감히 인간의 손으로 붙잡으려 들다니.'),500);}
-  if(id==='outpost')setTimeout(()=>B&&bark('렉소르','분노의 우니타스, 대행자님의 뒤를 받쳐라!'),400);
+  if(id==='outpost')setTimeout(()=>B&&bark('푸로르','분노의 우니타스, 대행자의 뒤를 받쳐!'),400);
   if(!inp.touch)banner('<b>조작</b> · 화면을 클릭하면 마우스로 시점을 돌립니다 · <b>M</b> 지도 · <b>Esc</b> 설정',3500);
   inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;show('arT',false);
   if(!def.practice&&PRAC.on)endPractice();
@@ -105,8 +105,8 @@ function nextWave(){
   B.wave++;for(const [t,n] of B.def.waves[B.wave])for(let i=0;i<n;i++)B.spawnQ.push(t);
   B.spawnQ.sort(()=>Math.random()-.5);B.spawnT=0.6;
   banner(`<b>WAVE ${B.wave+1} / ${B.def.waves.length}</b>`,1800);
-  if(B.wave===1)setTimeout(()=>B&&bark('투몰투스','폴른도 변이했습니다! 원거리 산성탄 주의!'),1500);
-  if(B.wave===2)setTimeout(()=>B&&bark('콘투수스','저 덩치 큰 놈들, 외피가 완전 강철이에요!'),1500);
+  if(B.wave===1)setTimeout(()=>B&&bark('이라','폴른도 변이했어! 원거리 산성탄 조심해!'),1500);
+  if(B.wave===2)setTimeout(()=>B&&bark('우니타스 대원','저 덩치 큰 놈들, 외피가 완전 강철이에요!'),1500);
 }
 
 /* ---------- 메시지 ---------- */
@@ -627,8 +627,8 @@ function killEnemy(e){
   FX.burst(e.x*S,1,e.y*S,e.d.boss?20:6,'#ffffff',e.d.boss?7:4,.6,.08);
   B.haz=B.haz.filter(h=>h.owner!==e||h.fired);
   if(e.d.boss){B.slow=1.2;B.slowS=0.25;B.shake=.6;SFX.boom();flash('#fff',.5);FX.pillar(e.x*S,e.y*S,1.4,16,e.d.col,1.2);
-    if(e.type==='abi')bark('아비','아하... 아하하... 파시스 님... 제가, 먼저... 돌아갑...');
-    if(e.type==='mor')bark('모르','...오류. 파시스 님... 죄송... 합니...다.');
+    if(e.type==='abi')bark('심연의 피조물','아하... 아하하... 파시스 님... 제가, 먼저... 돌아갑...');
+    if(e.type==='mor')bark('종말의 피조물','...오류. 파시스 님... 죄송... 합니...다.');
     if(e.type==='phasis')bark('파시스','이렇게 강한 인간이 존재한다는 이야기는... 듣지 못하였다...');}
 }
 
@@ -644,7 +644,7 @@ function updateAllies(dt){
     if(tg){tx=tg.x;ty=tg.y;want=tg.r+a.r+12;}else{const i=B.allies.indexOf(a);tx=P.x+Math.cos(i*2.1+1)*70;ty=P.y+Math.sin(i*2.1+1)*70;want=10;}
     const d=Math.hypot(tx-a.x,ty-a.y);
     if(d>want){const s=165*dt;a.x+=(tx-a.x)/d*s;a.y+=(ty-a.y)/d*s;a.face=Math.atan2(ty-a.y,tx-a.x);}
-    else if(tg&&a.atkCd<=0){a.atkCd=rand(.8,1.1);a.swing=.35;a.face=Math.atan2(ty-a.y,tx-a.x);hitEnemy(tg,a.name==='렉소르'?9:7,{ally:1,kb:60,ang:a.face,col:a.c});}
+    else if(tg&&a.atkCd<=0){a.atkCd=rand(.8,1.1);a.swing=.35;a.face=Math.atan2(ty-a.y,tx-a.x);hitEnemy(tg,a.name==='푸로르'?9:7,{ally:1,kb:60,ang:a.face,col:a.c});}
     a.x=clamp(a.x,20,B.w-20);a.y=clamp(a.y,20,B.h-20);
   }
 }
@@ -734,8 +734,8 @@ const AI={
     const t=e.tgt,d=Math.hypot(t.x-e.x,t.y-e.y);e.face=Math.atan2(t.y-e.y,t.x-e.x);
     if(d>140)moveTo(e,t.x,t.y,e.d.spd,dt,120);
     e.cd-=dt;if(e.cd>0)return;
-    if(e.hp<e.maxhp*.6)barkOnce('morhp','렉소르','크윽... 이 여자, 힘이 장난이 아니군! 방패가 버티질 못해!');
-    if(e.hp<e.maxhp*.35)barkOnce('morhp2','투몰투스','지형을 이용해야 합니다! 콘투수스, 우측 잔해 뒤로 유인하세요!');
+    if(e.hp<e.maxhp*.6)barkOnce('morhp','푸로르','크윽... 이 녀석, 힘이 장난이 아니야! 대검으로 받아내는 것도 한계야!');
+    if(e.hp<e.maxhp*.35)barkOnce('morhp2','이라','정면으로 받지 마! 우측 송전탑 잔해 뒤로 유인할게!');
     const p=d>240?'charge':pick(['slam','slam','sweep']);
     if(p==='slam'){e.busy=1.8;const tx=e.x+Math.cos(e.face)*Math.min(d,130),ty=e.y+Math.sin(e.face)*Math.min(d,130);
       addHaz({k:'circle',x:tx,y:ty,r:115,t:1,dmg:44,owner:e,big:1,fxc:'#ffb36b',onFire:()=>addHaz({k:'ring',x:tx,y:ty,r:240,r2:125,t:.38,dmg:20,owner:e,fxc:'#ff9f5a'})});}
@@ -864,6 +864,17 @@ $('pSnd').onclick=()=>{SAVE.snd=!SAVE.snd;persist();$('pSnd').textContent='효�
 $('pUI').onclick=()=>{const o=['auto','pc','touch'];SAVE.ui=o[(o.indexOf(SAVE.ui)+1)%3];persist();applyUISetting();$('pUI').textContent='조작 UI: '+UI_N[SAVE.ui];};
 $('pGfx').onclick=()=>{const o=['auto','high','low'];SAVE.gfx=o[(o.indexOf(SAVE.gfx)+1)%3];persist();resize();$('pGfx').textContent='그래픽: '+GFX_N[SAVE.gfx];};
 $('pSens').onclick=()=>{SAVE.sens=(SAVE.sens+1)%3;persist();$('pSens').textContent='카메라 감도: '+SENS_N[SAVE.sens];};
+/* 이든 성별 (v0.10.0) — 타이틀·설정에서 바꾸면 일러스트와 3D 모델이 함께 바뀐다 */
+const GENDER_N={m:'남성',f:'여성'};
+function genderLabel(){const t='이든: '+GENDER_N[SAVE.gender==='f'?'f':'m'];$('mGender').textContent=t;$('pGender').textContent=t;}
+function setGender(g){
+  SAVE.gender=g;persist();applyEdenArt(g);delete STAGE.rigs.eden;
+  if(B&&P&&P.rig){P.rig.eden=makeAvatar('eden');equipPair(P.rig.eden,CH.eden.arsenal.concat(SING.eden.id),P.held.eden);setHeld(P.rig.eden,P.held.eden,backFor('eden',P.held.eden));}
+  genderLabel();
+}
+const toggleGender=()=>{audioInit();SFX.ui();setGender(SAVE.gender==='f'?'m':'f');};
+$('mGender').onclick=toggleGender;$('pGender').onclick=toggleGender;
+genderLabel();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&GS.mode==='battle'&&!GS.paused)togglePause(true);});
 
 /* ---------- HUD ---------- */

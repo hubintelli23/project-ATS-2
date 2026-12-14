@@ -1,14 +1,14 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.10.0
    js/main.js — 시작과 메인 루프
    ================================================================== */
 'use strict';
 /* 파일 점검 — GitHub에 일부 파일만 올렸을 때 무엇이 빠졌는지 타이틀 화면에 알려 준다 */
 (function fileCheck(){
-  // [파일, 이 파일이 최신(v0.9.10 이상)이면 있어야 하는 것]
-  const NEED=[['assets/images.js',"IMAGES.weapons&&IMAGES.weapons.anabiosi"],['assets/weapons.js',"WEAPONS.anabiosi"],['assets/avatars.js',"setRigPower"],
+  // [파일, 이 파일이 최신(v0.11.0)이면 있어야 하는 것]
+  const NEED=[['assets/images.js',"applyEdenArt"],['assets/weapons.js',"WEAPONS.furorBlade"],['assets/avatars.js',"AVATARS.furor"],
     ['assets/effects.js','FX'],['assets/halos.js','HALOS'],['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS'],
-    ['js/core.js',"clearPresses.toString().includes('pickW')"],['js/story.js','masterRefresh'],['js/battle.js','rHoldAct'],['js/vadium.js','ultName'],
+    ['js/core.js',"SAVE.gender"],['js/story.js',"SPK['티보르']"],['js/battle.js','setGender'],['js/vadium.js','ultName'],
     ['js/singulis.js','singAllowed'],['js/bosses.js','dbPress'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','pracToggle']];
   const miss=[];for(const [f,g] of NEED){let ok=false;try{ok=!!eval(g);}catch(e){}if(!ok)miss.push(f);}
   window.__fileMiss=miss;showFileErr();
