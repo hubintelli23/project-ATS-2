@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
    assets/backgrounds.js — 배경 (대화 장면 + 전투 맵)
 
    새 배경 추가 방법
@@ -197,7 +197,7 @@ function wasteBuild(o,ph){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
     m(t);}};
 }
 BACKGROUNDS.waste={name:'제5 외곽 폐기 구역',cfg:cfgOf({sky:['#2a1a3e','#0a0610'],fog:'#170f22',fogN:18,fogF:95,lightCol:'#c8b0e8',ambTop:'#4a3a66',ambBot:'#120c18'}),
-  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'rexor',dx:-3,dz:1.2,face:-Math.PI/2},{id:'abi',dx:-2.5,dz:-8,face:Math.PI/2},{id:'mor',dx:2.5,dz:-8.5,face:Math.PI/2}],
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'furor',dx:-3,dz:1.2,face:-Math.PI/2},{id:'abi',dx:-2.5,dz:-8,face:Math.PI/2},{id:'mor',dx:2.5,dz:-8.5,face:Math.PI/2}],
   build(o){return wasteBuild(o,false);}};
 BACKGROUNDS.phasis={name:'파시스 강림',cfg:cfgOf({sky:['#4a1866','#0e0614'],fog:'#22102e',fogN:18,fogF:90,lightCol:'#e0b8ff',ambTop:'#5a3a7a',ambBot:'#160c1e'}),
   cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'phasis',dx:0,dz:-9,face:Math.PI/2}],
@@ -233,6 +233,38 @@ BACKGROUNDS.altar={name:'애쉬카디아 남부 · 소멸의 제단',cfg:cfgOf({
       R3.draw(FX.m.edge,mat(cx,.3,cz,t*.1,8.2,1,8.2),{mode:2,tint:'#c8ccda',a:.4});
       for(let i=0;i<3;i++)R3.draw(FX.m.torus,mat(cx,22+i*1.5,cz-30,t*.15*(i%2?1:-1),12+i*5,1,12+i*5,.2,0),{mode:2,tint:'#8a90a0',a:.25});
       m(t);}};}};
+
+/* ================= 켄오바 — 단절된 허무 · 무채색 황야 (v0.12.0) ================= */
+function kenobaBuild(o,nel){const w=o.w,h=o.h,cx=w/2,cz=h/2,a=o.arena;
+  const st=MESH.get('ken_st'+w+'_'+h,()=>{const g=GEO.merge(groundGeo(cx,cz,110,'#3a3a40'));const r=PR(91);const R=Math.max(w,h)*.7+6;
+    for(let i=0;i<26;i++){const an=r()*Math.PI*2,d=R+r()*26,hh=4+r()*16;g.add(GEO.box(2+r()*4,hh,2+r()*4,r()<.5?'#4a4a52':'#2e2e36').ry(r()*3).rz((r()-.5)*.4).tr(cx+Math.cos(an)*d,hh/2-r()*2,cz+Math.sin(an)*d));}
+    for(let i=0;i<30;i++)g.add(GEO.box(.4+r()*1.4,.1+r()*.4,.4+r()*1.4,r()<.5?'#55555e':'#44444c').ry(r()*3).tr(cx+(r()-.5)*w*.95,.08,cz+(r()-.5)*h*.95));
+    if(a)g.add(wallGeo(w,h,'#3a3a42'));return g;});
+  const gl=MESH.get('ken_gl'+w+'_'+h,()=>a?wallGlow(w,h,'#d8d4e8'):GEO.ring(.1,.2,4,'#000'));
+  const rocks=[];const r=PR(17);for(let i=0;i<14;i++)rocks.push([cx+(r()-.5)*70,10+r()*16,cz-20-r()*50,r()]);
+  const m=motes(cx,cz,80,46,'#e0e0e8',-1,.045);
+  return{draw(t){R3.draw(st,mat(0,0,0));R3.draw(gl,mat(0,0,0),{mode:1});
+    for(const k of rocks)R3.draw(FX.m.box,mat(k[0],k[1]+Math.sin(t*.4+k[3]*9)*.8,k[2],t*.1*k[3],1+k[3]*2,.8+k[3],1+k[3]*1.5,k[3]*3),{tint:'#5a5a64'});
+    if(nel){R3.draw(FX.m.torus,mat(cx,30,cz-60,t*.08,16,1,16,.25,0),{mode:2,tint:'#101016',a:.8});
+      for(let i=0;i<3;i++)R3.draw(FX.m.torus,mat(cx,30,cz-60,-t*(.1+i*.04),18+i*5,1,18+i*5,.25,0),{mode:2,tint:'#e8e4f4',a:.25});}
+    m(t);}};}
+BACKGROUNDS.kenoba={name:'켄오바 · 추락의 끝',cfg:cfgOf({sky:['#6a6a72','#1a1a20'],fog:'#4a4a52',fogN:10,fogF:70,lightCol:'#d8d8e0',ambTop:'#5a5a64',ambBot:'#1c1c22'}),
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'fall',dx:-2.6,dz:-8,face:Math.PI/2},{id:'neg',dx:2.6,dz:-8.5,face:Math.PI/2}],
+  build(o){return kenobaBuild(o,false);}};
+BACKGROUNDS.nelitas={name:'켄오바 · 허무의 강림',cfg:cfgOf({sky:['#3a3a44','#08080c'],fog:'#2a2a32',fogN:12,fogF:80,lightCol:'#e8e4f4',ambTop:'#4a4a56',ambBot:'#101014'}),
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'nelitas',dx:0,dz:-9,face:Math.PI/2}],
+  build(o){return kenobaBuild(o,true);}};
+/* 새벽의 수송 도로 (테벨) */
+BACKGROUNDS.road={name:'거점 기지로 가는 수송 도로',cfg:cfgOf({sky:['#1a2440','#05070e'],fog:'#0e1424',fogN:14,fogF:80,lightCol:'#b8c8e8',ambTop:'#3a4866',ambBot:'#0c1018'}),
+  cast:[{id:'eden',dx:-.9,dz:0,face:-Math.PI/2+.2},{id:'nesis',dx:.9,dz:.2,face:-Math.PI/2-.2},{id:'furor',dx:-3,dz:-2.5,face:Math.PI/2-.4},{id:'ira',dx:3,dz:-2.2,face:Math.PI/2+.4}],
+  build(o){const w=o.w,h=o.h,cx=w/2,cz=h/2;
+    const st=MESH.get('road_st',()=>{const g=GEO.merge(groundGeo(cx,cz,110,'#22242a'),GEO.box(8,.02,200,'#2e3038').tr(cx,.01,cz));const r=PR(5);
+      for(let i=0;i<3;i++){const z=cz-6-i*7;g.add(GEO.box(2.4,1.4,5,'#3a3e48').tr(cx+(i%2?2.5:-2.5),1,z),GEO.box(2.2,1,2,'#2a2e36').tr(cx+(i%2?2.5:-2.5),2.1,z+1.2));
+        for(const sx of [-.9,.9])g.add(GEO.cyl(.45,.45,.3,10,'#121216').rz(Math.PI/2).tr(cx+(i%2?2.5:-2.5)+sx*1.25,.45,z+(i?1.6:-1.6)));}
+      for(let i=0;i<20;i++){const an=r()*Math.PI*2,d=40+r()*30,hh=3+r()*8;g.add(GEO.box(2+r()*3,hh,2+r()*3,'#1a1c22').tr(cx+Math.cos(an)*d,hh/2,cz+Math.sin(an)*d));}
+      return g;});
+    const lamp=MESH.get('road_lamp',()=>GEO.box(.5,.25,.05,'#fff'));const m=motes(cx,cz,40,40,'#c8d8ff',1,.04);
+    return{draw(t){R3.draw(st,mat(0,0,0));for(let i=0;i<3;i++){const x=cx+(i%2?2.5:-2.5),z=cz-6-i*7+2.5;R3.draw(lamp,mat(x-.7,1.1,z),{mode:1,tint:'#fff2c8'});R3.draw(lamp,mat(x+.7,1.1,z),{mode:1,tint:'#fff2c8'});}m(t);}};}};
 /* ================= 헤일로 보기 (마스터 모드) ================= */
 BACKGROUNDS.haloview={name:'헤일로 보기',cfg:cfgOf({sky:['#0c0820','#020106'],fog:'#05030c',fogN:30,fogF:120}),cast:[],
   cam:{pos:[20,2.4,28.5],tgt:[20,2.3,20]},

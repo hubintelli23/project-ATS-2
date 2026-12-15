@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
    assets/weapons.js — 무기 · 아티팩트
 
    새 무기 추가 방법
@@ -105,6 +105,13 @@ WEAPONS.morBlade={name:'종말의 대검',owner:'종말의 피조물',desc:'예�
   }};
 WEAPONS.needle={name:'강림의 금속 바늘',owner:'파시스',desc:'파시스의 날개를 이루는 금속 바늘. 공간을 꿰매는 살상 무기.',trail:'#f0d8ff',rest:[0,0,0],
   build(){return Node(MESH.get('w_needle',()=>GEO.merge(GEO.cone(.035,1.2,6,'#efe6ff').rx(Math.PI).tr(0,-.6,0))),{});}};
+/* 부정의 낫 — 부정의 피조물 (v0.12.0) */
+WEAPONS.negScythe={name:'부정의 낫',owner:'부정의 피조물',desc:'존재를 부정하는 가느다란 낫. 넬리타스의 하급 피조물이 쓴다.',trail:'#d8d4e8',rest:[2.3,0,0.2],
+  build(){
+    const n=Node(MESH.get('w_neg',()=>{const g=GEO.merge(GEO.cyl(.018,.018,1.9,8,'#2a2832').tr(0,-.5,0));
+      for(let i=0;i<9;i++){const a=i/8*1.4;g.add(GEO.box(.08-i*.006,.03,.015,'#9a96aa').tr(Math.sin(a)*.45,.45+(1-Math.cos(a))*.04,0).rz(-a*.9));}return g;}));
+    addTo(n,Node(MESH.get('w_neg_e',()=>{const g=new Geo();for(let i=0;i<9;i++){const a=i/8*1.4;g.add(GEO.box(.015,.03,.017,'#ffffff').tr(Math.sin(a)*.45+.04,.42+(1-Math.cos(a))*.04,0).rz(-a*.9));}return g;}),{mode:1,tint:hex('#e8e4f4').slice()}));
+    return n;}};
 /* 사신의 낫 — 아포칼립스 아누비스 (v0.9.11) */
 WEAPONS.anubisScythe={name:'사신의 낫',owner:'아누비스',desc:'존재의 끝을 집행하는 아포칼립스의 낫. 닿은 것을 회색 먼지로 되돌린다.',trail:'#c8ccda',rest:[2.3,0,0.2],
   build(){

@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
    assets/avatars.js — 아바타 캐릭터 (주인공 · 아군 · 적 · 보스)
 
    새 캐릭터 추가 방법
@@ -281,6 +281,26 @@ AVATARS.phasis={name:'파시스',kind:'cast',shadow:.6,
     R.halo.r[1]=t*.8;
   },
 };
+
+
+/* ================= 켄오바 — 넬리타스와 피조물 (v0.12.0) ================= */
+/* 추락의 피조물: 거대한 중갑 · 맨주먹 (중력) */
+AVATARS.fall={name:'추락의 피조물',kind:'great',heavy:'slam',shadow:.75,
+  build(){const R=humanoid({key:'fall',skin:'#c8c4d0',hair:'#2a2a32',helmet:'#24242c',coat:'#2c2c36',coat2:'#4a4a58',pants:'#1a1a22',tail:'#2c2c36',eye:'#e8e4f4',neon:'#8f8a9e',bulk:1.4,scale:1.35,plates:'#5a5a68',glove:'#3a3a46',boots:'#1a1a22'});
+    R.orb=addTo(R.torso,Node(MESH.get('av_fall_orb',()=>GEO.torus(.32,.03,20,6,'#ffffff')),{mode:1,tint:hex('#8f8a9e').slice()}),[0,.3,-.35],[Math.PI/2,0,0]);return R;},
+  anim(R,s){animHuman(R,s,s.pose==='heavy'?'great':'chop');R.orb.r[2]=(s.t||0)*1.5;}};
+/* 부정의 피조물: 공중에 뜬 채 가느다란 낫을 돌린다 */
+AVATARS.neg={name:'부정의 피조물',kind:'great',shadow:.35,
+  build(){const R=humanoid({key:'neg',skin:'#efeaf4',hair:'#c8c4d4',hairLong:.6,coat:'#1e1c26',coat2:'#5a566a',pants:'#16141c',tail:'#1e1c26',skirt:1,eye:'#d8d4e8',neon:'#b8b4c8',sleeve:'#1e1c26'});equip(R,'negScythe','R');return R;},
+  anim(R,s){animHuman(R,Object.assign({},s,{float:.45+Math.sin((s.t||0)*2.4)*.1}),'great');}};
+/* 넬리타스: 은발 장발 · 흰 롱코트와 회색 원피스 · 손에 띄운 검은 고리 (확정 이미지 기준) */
+AVATARS.nelitas={name:'넬리타스',kind:'cast',shadow:.6,
+  build(){const R=humanoid({key:'nelitas',skin:'#f6f0f2',hair:'#d8dcea',hairLong:.85,coat:'#c8cad4',coat2:'#f2f2f6',pants:'#f0ece8',tail:'#e8e8ee',skirt:1,eye:'#8a84a8',neon:'#ffffff',sleeve:'#eeeef4',boots:'#d0d2da',scale:1.2});
+    R.ring=addTo(R.torso,Node(MESH.get('av_nel_ring',()=>GEO.torus(.14,.025,24,6,'#101014'))),[.32,.62,.2],[Math.PI/2,0,0]);
+    R.ringG=addTo(R.ring,Node(MESH.get('av_nel_rg',()=>GEO.torus(.14,.045,24,6,'#ffffff')),{mode:2,tint:[.6,.55,.75,.35]}));
+    R.halo=addTo(R.head,Node(MESH.get('av_nel_halo',()=>GEO.torus(.24,.012,28,6,'#ffffff')),{mode:1,tint:hex('#c8c0e0').slice()}),[0,.42,-.06],[.3,0,0]);
+    return R;},
+  anim(R,s){animHuman(R,Object.assign({},s,{float:.5+Math.sin((s.t||0)*1.6)*.1}),'cast');const t=s.t||0;R.ring.r[2]=t*2;R.halo.r[1]=-t*.6;}};
 
 /* ================= 에고 (호출 스킬로 나타나는 무기의 모습) =================
    설정 자료에 외형이 없어 무기 색을 입힌 반투명 인간형으로 임시 제작. 외형이 정해지면 build()만 교체. */
