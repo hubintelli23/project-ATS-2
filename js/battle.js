@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.11.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -43,6 +43,9 @@ const ET={
   abi:{name:'심연의 피조물',sub:'강림의 초석 파시스의 하급 피조물',hp:1400,r:22,spd:205,ai:'abi',boss:1,col:'#b46cff',heavy:1,hgt:2.1},
   mor:{name:'종말의 피조물',sub:'강림의 초석 파시스의 하급 피조물',hp:1850,r:32,spd:115,ai:'mor',boss:1,col:'#77788f',armor:.8,heavy:1,hgt:2.6},
   phasis:{name:'파시스',sub:'테흠의 제3 초석 · 강림의 초석',hp:3600,r:34,spd:80,ai:'phasis',boss:1,col:'#c084fc',heavy:1,hgt:3.3},
+  fall:{name:'추락의 피조물',sub:'허무의 초석 넬리타스의 하급 피조물',tier:'high',hp:1800,r:32,spd:95,ai:'fall',boss:1,col:'#8f8a9e',armor:.8,heavy:1,hgt:2.7},
+  neg:{name:'부정의 피조물',sub:'허무의 초석 넬리타스의 하급 피조물',tier:'high',hp:1400,r:20,spd:210,ai:'neg',boss:1,col:'#b8b4c8',hgt:2.2},
+  nelitas:{name:'넬리타스',sub:'아바돈의 제3 초석 · 허무의 초석',tier:'high',hp:4400,r:30,spd:90,ai:'nelitas',boss:1,col:'#d8d2e8',heavy:1,hgt:3.2},
 };
 const ALLY_DEF={'푸로르':{av:'furor',c:'#ff4d4d',hp:360,r:17},'이라':{av:'ira',c:'#ff5c5c',hp:300,r:14},'우니타스 대원':{av:'unitas',c:'#ff8f6b',hp:260,r:14}};
 const BATTLES={
@@ -51,6 +54,8 @@ const BATTLES={
     waves:[[['claw',7]],[['claw',6],['spitter',4]],[['claw',6],['spitter',3],['brute',2]]],obj:'방어막 발생기를 지켜라'},
   abimor:{arena:'waste',w:1500,h:1100,allies:['푸로르','이라','우니타스 대원'],bosses:['abi','mor'],obj:'강림의 초석의 사자를 처치하라'},
   phasis:{arena:'phasis',w:1500,h:1100,allies:['푸로르','이라','우니타스 대원'],bosses:['phasis'],obj:'테흠의 제3 초석 파시스를 처치하라'},
+  fallneg:{arena:'kenoba',w:1400,h:1050,allies:[],bosses:['fall','neg'],awaken:'eden',obj:'켄오바 — 추락 & 부정의 피조물을 처치하라'},
+  nelitas:{arena:'nelitas',w:1500,h:1100,allies:[],bosses:['nelitas'],awaken:'eden',obj:'아바돈의 제3 초석 넬리타스를 처치하라'},
 };
 
 let B=null,P=null;
@@ -83,6 +88,8 @@ function startBattle(id){
   $('banner').classList.remove('on');$('barks').innerHTML='';
   if(id==='abimor')setTimeout(()=>B&&bark('이든','...온다! 전원, 전투 배치!'),400);
   if(id==='phasis'){SFX.boss();setTimeout(()=>B&&bark('파시스','가소롭구나. 창조의 숨결이 닿은 금속을 감히 인간의 손으로 붙잡으려 들다니.'),500);}
+  if(id==='fallneg')setTimeout(()=>B&&bark('추락의 피조물','견뎌봐라, 이 추락의 무게를!'),400);
+  if(id==='nelitas'){SFX.boss();setTimeout(()=>B&&bark('넬리타스','이것이... 정녕 인간의 영혼에서 뿜어져 나오는 격이란 말이냐? 내 허무가... 도리어 너라는 구멍 속으로 빨려 들어가고 있군.'),500);}
   if(id==='outpost')setTimeout(()=>B&&bark('푸로르','분노의 우니타스, 대행자의 뒤를 받쳐!'),400);
   if(!inp.touch)banner('<b>조작</b> · 화면을 클릭하면 마우스로 시점을 돌립니다 · <b>M</b> 지도 · <b>Esc</b> 설정',3500);
   inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;show('arT',false);
@@ -535,7 +542,7 @@ function addLink(v){P.link=Math.min(100,P.link+v);}
 function addUlt(v){const k=P.active,was=P.ult[k];P.ult[k]=Math.min(100,P.ult[k]+v);
   if(was<100&&P.ult[k]>=100){emblemPop(k==='eden'?'void':'fusion',k==='eden'?'#b48cff':'#9fdcff',.8);ftxt(P.x,P.y-30,'권능 집중','#7fd4ff',0,2.4);FX.burst(P.x*S,1.2,P.y*S,14,'#7fd4ff',3,.5,.06);}}
 /* 권능 집중 — 궁극기 게이지가 가득 찼거나 궁극기·링크 중일 때 옷의 파란 선이 빛난다 */
-function powerOn(k){return !!(singOn(k)||P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
+function powerOn(k){return !!(B.def.awaken===k||singOn(k)||P.ult[k]>=100||(B.ucine&&B.ucine.who===k)||B.cine||B.bigHalo);}
 function doUlt(){
   const k=P.active;P.ult[k]=0;if(B.tut)B.tut.ult++;
   if(SING_IDS.includes(P.held[k])){singStrike(k);return;} // 싱귤리스를 들고 있으면 마무리 기술 (js/singulis.js)
@@ -629,7 +636,10 @@ function killEnemy(e){
   if(e.d.boss){B.slow=1.2;B.slowS=0.25;B.shake=.6;SFX.boom();flash('#fff',.5);FX.pillar(e.x*S,e.y*S,1.4,16,e.d.col,1.2);
     if(e.type==='abi')bark('심연의 피조물','아하... 아하하... 파시스 님... 제가, 먼저... 돌아갑...');
     if(e.type==='mor')bark('종말의 피조물','...오류. 파시스 님... 죄송... 합니...다.');
-    if(e.type==='phasis')bark('파시스','이렇게 강한 인간이 존재한다는 이야기는... 듣지 못하였다...');}
+    if(e.type==='phasis')bark('파시스','이렇게 강한 인간이 존재한다는 이야기는... 듣지 못하였다...');
+    if(e.type==='fall')bark('추락의 피조물','내 존재가... 지워지고 있어...!');
+    if(e.type==='neg')bark('부정의 피조물','우리를 먹으러 온... 사냥꾼이야...!');
+    if(e.type==='nelitas')bark('넬리타스','신을 먹은 자의 끝은... 결코 평온할 수 없다...');}
 }
 
 /* ---------- 아군 ---------- */
@@ -769,6 +779,57 @@ const AI={
     else if(p==='summon'){e.busy=1.2;e.windT=.5;for(let i=0;i<3;i++){const a=rand(0,TAU);spawn('minion',clamp(e.x+Math.cos(a)*90,40,B.w-40),clamp(e.y+Math.sin(a)*90,40,B.h-40));}
       barkOnce('sum','센수스','고철이 움직여! 저것도 다 혼내줄게!');}
     else{e.busy=1.4*k;addHaz({k:'cone',x:e.x,y:e.y,ang:e.face,r:215,arc:3.8,t:.85*k,dmg:38,owner:e,big:1,fxc:'#e3b8ff'});}
+    e.cd=rand(.6,1.1)*k;
+
+  },
+  fall(e,dt){ // 추락의 피조물 — 중력 증폭 · 육중한 주먹
+    if(e.busy>0)return;
+    const d=dist(e,P);e.face=angTo(e,P);if(d>150)moveTo(e,P.x,P.y,e.d.spd,dt,120);
+    e.cd-=dt;if(e.cd>0)return;
+    if(e.hp<e.maxhp*.5)barkOnce('fall50','추락의 피조물','이 괴물 같은 놈이...! 감히 초석의 위엄을 모독하다니!');
+    const p=d>260?'grav':pick(['punch','punch','grav','quake']);
+    if(p==='punch'){e.busy=1.4;const ang=e.face,len=Math.min(340,d+60);
+      addHaz({k:'line',x:e.x,y:e.y,ang,len,w:70,t:.8,dmg:38,owner:e,big:1,fxc:'#b8b4c8',onFire:()=>dashTo(e,ang,len,.18,40)});}
+    else if(p==='grav'){e.busy=1.7;e.windT=.5;barkOnce('grav','센티아','중력장이야! 원 안에 있으면 짓눌려! 밖으로 빠져!');
+      addHaz({k:'circle',x:P.x,y:P.y,r:140,t:1.15,dmg:40,owner:e,big:1,fxc:'#8f8a9e'});}
+    else{e.busy=1.8;addHaz({k:'circle',x:e.x,y:e.y,r:120,t:.9,dmg:36,owner:e,big:1,fxc:'#b8b4c8',onFire:()=>addHaz({k:'ring',x:e.x,y:e.y,r:280,r2:140,t:.4,dmg:22,owner:e,fxc:'#9a96aa'})});}
+    e.cd=rand(.9,1.5);
+  },
+  neg(e,dt){ // 부정의 피조물 — 떠다니는 낫 · 존재 부정 파동
+    if(e.busy>0)return;
+    const d=dist(e,P);e.face=angTo(e,P);const s=e.d.spd*dt;
+    if(d>200){e.x+=Math.cos(e.face)*s;e.y+=Math.sin(e.face)*s;}else if(d<140){e.x-=Math.cos(e.face)*s*.6;e.y-=Math.sin(e.face)*s*.6;}
+    e.x+=Math.cos(e.face+PI/2)*s*.4;e.y+=Math.sin(e.face+PI/2)*s*.4;
+    e.cd-=dt;if(e.cd>0)return;
+    const fast=e.hp<e.maxhp*.5?.75:1,p=pick(['reap','reap','blink','wave']);
+    if(p==='reap'){e.busy=1.2*fast;addHaz({k:'cone',x:e.x,y:e.y,ang:e.face,r:190,arc:2.2,t:.7*fast,dmg:30,owner:e,fxc:'#d8d4e8'});}
+    else if(p==='blink'){e.busy=1.5*fast;e.inv=true;FX.burst(e.x*S,1,e.y*S,14,'#b8b4c8',5,.4,.08);
+      sched(e,.35*fast,()=>{const a=rand(0,TAU);e.x=clamp(P.x+Math.cos(a)*160,40,B.w-40);e.y=clamp(P.y+Math.sin(a)*160,40,B.h-40);e.inv=false;e.face=angTo(e,P);
+        addHaz({k:'cone',x:e.x,y:e.y,ang:e.face,r:200,arc:1.6,t:.6*fast,dmg:32,owner:e,fxc:'#d8d4e8'});});}
+    else{e.busy=1.6*fast;e.windT=.4;barkOnce('negw','부정의 피조물','모든 저항을 \'부정\'하리라. 사라지세요, 가련한 필멸자들이여!');
+      for(let r=0;r<2;r++)sched(e,.4+r*.35,()=>{const n=18;for(let i=0;i<n;i++){const a=i/n*TAU+r*.17;B.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,r:7,dmg:14,life:3,col:'#c8c4d8'});}SFX.shoot();});}
+    e.cd=rand(.7,1.2)*fast;
+  },
+  nelitas(e,dt){ // 넬리타스 — 진공의 감옥 · 공간 소멸 · [허무의 영역]
+    const hp=e.hp/e.maxhp;
+    if(hp<.6)barkOnce('nel60','넬리타스','그 검... 아르케라고 했나. 단순한 에고 웨폰이라 생각했거늘, 어째서 신조차 닿지 못한 근원의 냄새가 나는 거지? 네놈은 대체 무엇을 품고 있는 것이냐!');
+    if(hp<.5&&!e.rage){e.rage=1;B.shake=.5;SFX.boss();flash('#20202a',.5);bark('넬리타스','[심연]이 너를 가두고, [종말]이 너를 끝내리라.');setTimeout(()=>B&&bark('클라우스룸','사라지게 두지 않아. 이 허무조차 당신을 가두지는 못해.'),1400);}
+    if(hp<.25)barkOnce('nel25','넬리타스','인정하지. 너는 포식자다. 하지만 기억해라! 신을 먹은 자의 끝은 결코 평온할 수 없다. 네가 삼킨 그 모든 신성이 결국 너를 찢어발기는 독이 될 테니!');
+    if(e.busy>0)return;
+    const d=dist(e,P);e.face=angTo(e,P);
+    if(d>320)moveTo(e,P.x,P.y,e.d.spd,dt);else if(d<180){e.x-=Math.cos(e.face)*e.d.spd*dt;e.y-=Math.sin(e.face)*e.d.spd*dt;}
+    e.cd-=dt;if(e.cd>0)return;
+    const k=e.rage?.75:1,opts=['prison','holes','scythe'];if(e.rage)opts.push('domain','domain');if(d<200)opts.push('scythe');
+    const p=pick(opts);
+    if(p==='prison'){e.busy=1.7*k;e.windT=.5;barkOnce('pri','네시스','진공의 감옥이에요! 안쪽은 안전해요, 고리에 닿지 마세요!');
+      const x=P.x,y=P.y;addHaz({k:'ring',x,y,r:230,r2:90,t:1.1*k,dmg:34,owner:e,fxc:'#d8d2e8',onFire:()=>sched(e,.25,()=>addHaz({k:'circle',x,y,r:95,t:.75*k,dmg:30,owner:e,fxc:'#9a94b0'}))});}
+    else if(p==='holes'){e.busy=1.6*k;const n=e.rage?9:6;
+      for(let i=0;i<n;i++)sched(e,i*.12,()=>{const a=rand(0,TAU),r=i===0?0:rand(60,280);addHaz({k:'circle',x:clamp(P.x+Math.cos(a)*r,30,B.w-30),y:clamp(P.y+Math.sin(a)*r,30,B.h-30),r:62,t:.9*k+.1,dmg:28,owner:e,fxc:'#8a849e'});});
+      barkOnce('hol','센티아','공간 자체가 소멸하고 있어! 구멍이 열리는 자리를 피해!');}
+    else if(p==='scythe'){e.busy=1.3*k;addHaz({k:'cone',x:e.x,y:e.y,ang:e.face,r:240,arc:3,t:.8*k,dmg:36,owner:e,big:1,fxc:'#e8e4f4'});}
+    else{e.busy=2.2;e.windT=.6;const base=rand(0,TAU),n=6; // [허무의 영역] — 심연의 선 + 종말의 낙하
+      for(let i=0;i<n;i++)addHaz({k:'line',x:e.x,y:e.y,ang:base+i/n*TAU,len:900,w:30,t:1.1,dmg:30,owner:e,life:.35,fxc:'#c8c0e0'});
+      sched(e,1,()=>addHaz({k:'circle',x:P.x,y:P.y,r:120,t:.8,dmg:40,owner:e,big:1,fxc:'#ffffff'}));}
     e.cd=rand(.6,1.1)*k;
   },
 };
@@ -939,9 +1000,9 @@ function enemyAnimState(e){
   const mv=Math.min(1,Math.hypot(e.x-e.px,e.y-e.py)/Math.max(1e-4,1/60)/Math.max(60,e.d.spd||80));
   if(e.stun>0)return{pose:'hurt',move:0};
   if(e.swing>0){const big=e.swingBig&&e.rig.def.heavy;return{pose:big?'heavy':'atk',p:big?.45+.55*(1-e.swing/e.swingD):1-e.swing/e.swingD,sw:1,move:0};}
-  if(e.windT>0){const big=e.rig.def.heavy;return{pose:big?'heavy':(e.d.ai==='spitter'||e.d.ai==='phasis'?'cast':'atk'),p:big?.3:0,sw:1,move:0};}
+  if(e.windT>0){const big=e.rig.def.heavy;return{pose:big?'heavy':(e.d.ai==='spitter'||e.d.ai==='phasis'||e.d.ai==='nelitas'?'cast':'atk'),p:big?.3:0,sw:1,move:0};}
   if(e.flash>0)return{pose:'hurt',move:mv};
-  return{pose:e.d.ai==='phasis'?'cast':null,p:0,move:mv};
+  return{pose:e.d.ai==='phasis'||e.d.ai==='nelitas'?'cast':null,p:0,move:mv};
 }
 function render3D(rdt){
   const t=GS.t;
@@ -976,13 +1037,15 @@ function render3D(rdt){
     const inh={};if(e.d.holo){inh.a=.55;inh.emis=[.05,.25,.4];}if(e.inv)inh.a=.15;if(e.spawnT>0)inh.a=Math.min(inh.a||1,1-e.spawnT/.4);if(e.flash>0)inh.fl=.65;
     FX.shadow(e.x*S,e.y*S,e.rig.def.shadow||.5);
     rigPose(e.rig,st,e.x,e.y,e.face,inh);
-    if(e.d.ai==='phasis'&&e.rage)FX.ring(e.x*S,e.y*S,1.4,1.6,'#ff5aa0',.05,1.4);}
+    if(e.d.ai==='phasis'&&e.rage)FX.ring(e.x*S,e.y*S,1.4,1.6,'#ff5aa0',.05,1.4);
+    if(e.d.ai==='nelitas'&&e.rage)FX.ring(e.x*S,e.y*S,1.4,1.6,'#e8e4f4',.05,1.4);}
   // 플레이어
   const R=P.rig[P.active];
   for(const g of B.ghosts){const r=P.rig[g.who];rigPose(r,{t,move:0,pose:'dash',p:.5},g.x,g.y,g.face,{a:g.life/g.max*.45,emis:hex(CH[g.who].col)});}
   FX.shadow(P.x*S,P.y*S,.45*Math.max(.4,1-P.hz*S*.3),.38*Math.max(.3,1-P.hz*S*.3));
   const blink=P.iT>0&&P.dashI<=0&&B.linkInv<=0&&Math.floor(t*20)%2;
   rigPose(R,Object.assign({t},playerAnimState()),P.x,P.y,P.face,blink?{a:.5}:null,P.hz*S);
+  if(B.def.awaken===P.active&&!B.cine)haloBehind(P.active,P.x,P.y,P.face,.45,t,.9,2.05+P.hz*S); // 각성: 등 뒤 헤일로
   if(B.linkInv>0)R3.draw(FX.m.torus,mat(P.x*S,1.1,P.y*S,t*3,.7,1,.7),{mode:2,tint:'#e0d0ff',a:.7});
   if(B.cine){const o=other();const ox=P.x+Math.cos(P.face+PI/2)*36,oy=P.y+Math.sin(P.face+PI/2)*36;
     rigPose(P.rig[o],{t,move:0,pose:'cast',p:0},ox,oy,P.face,null);const k=Math.min(1,B.cine.t/B.cine.dur*1.5);
