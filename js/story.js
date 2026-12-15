@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.13.0
    js/story.js — 등장인물, 대본, 대화 진행, 대화 장면(3D 무대)
 
    대본(RAW) 줄 형식
@@ -377,15 +377,36 @@ function showLine(st){
 function hideDialog(){show('dlg',false);show('dlgbar',false);show('stand',false);show('cg',false);}
 /* ---------------- 일러스트 대화 (비주얼 노벨식) ----------------
    말하는 인물의 전신 일러스트가 좌우에 선다. 말하는 사람은 밝게, 나머지는 어둡게. */
-const ST={L:null,R:null,last:null};
+const ST={L:null,R:null,lastId:null};
+/* 배치 규칙 (v0.13.1)
+   · 한 명만 있을 때는 화면 가운데
+   · 두 명 이상이 나오면 양쪽(왼쪽·오른쪽)으로 나눠 선다 — 주인공 일행(이든·네시스·에고)은 가능하면 왼쪽
+   · 세 번째 인물이 말하면, 방금 말한 상대는 남기고 더 먼저 말한 쪽 자리와 바꾼다 */
+function standPut(side,id,anim){
+  ST[side]=id;const el=$('st'+side),im=el.querySelector('img');
+  if(!id){el.classList.add('hide');el.classList.remove('act','mid');return;}
+  im.src=imgSrc(standFile(id));im.alt=IMAGES.chars[id].name;el.classList.toggle('pw',!!POWER[id]);el.classList.remove('hide');
+  if(anim){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');}
+}
+function standLayout(){const two=!!(ST.L&&ST.R);for(const sd of ['L','R'])$('st'+sd).classList.toggle('mid',!two&&!!ST[sd]);}
 function standShow(id){
   show('stand',true);
   let side=ST.L===id?'L':ST.R===id?'R':null;
   if(!side){
-    const pref=LEFT_SIDE.has(id)?'L':'R',other=pref==='L'?'R':'L';
-    side=(ST[pref]&&ST[pref]===ST.lastId)?other:pref;
-    ST[side]=id;const el=$('st'+side),im=el.querySelector('img');
-    im.src=imgSrc(standFile(id));im.alt=IMAGES.chars[id].name;el.classList.toggle('pw',!!POWER[id]);el.classList.remove('in');void el.offsetWidth;el.classList.add('in');el.classList.remove('hide');
+    const cur=ST.L||ST.R,party=x=>LEFT_SIDE.has(x);
+    if(!cur){side=party(id)?'L':'R';standPut(side,id,true);}               // 혼자 → 가운데
+    else if(!(ST.L&&ST.R)){                                                 // 두 번째 인물 → 양쪽으로
+      const newLeft=party(id)&&!party(cur);
+      const curSide=newLeft?'R':'L';side=newLeft?'L':'R';
+      if(ST[curSide]!==cur){standPut(curSide==='L'?'R':'L',null);standPut(curSide,cur,false);}
+      standPut(side,id,true);
+    }else{                                                                  // 세 번째 이후 → 먼저 말한 쪽과 교체
+      side=ST.L===ST.lastId?'R':'L';
+      const o=ST[side==='L'?'R':'L'];
+      if(party(id)!==party(o)){const want=party(id)?'L':'R';if(want!==side){standPut(side,o,false);side=want;}} // 일행은 왼쪽, 상대는 오른쪽
+      standPut(side,id,true);
+    }
+    standLayout();
   }
   $('stL').classList.toggle('act',side==='L');$('stR').classList.toggle('act',side==='R');ST.lastId=id;
 }
@@ -399,7 +420,7 @@ function setPower(who,on){
   for(const sd of ['L','R'])if(ST[sd]===id){const el=$('st'+sd);el.querySelector('img').src=imgSrc(standFile(id));el.classList.toggle('pw',on);if(on){el.classList.remove('pin');void el.offsetWidth;el.classList.add('pin');}}
 }
 function standDim(){$('stL').classList.remove('act');$('stR').classList.remove('act');}
-function standClear(){ST.L=ST.R=ST.lastId=null;for(const s of ['stL','stR']){$(s).classList.add('hide');$(s).classList.remove('act');}}
+function standClear(){ST.L=ST.R=ST.lastId=null;for(const s of ['stL','stR']){$(s).classList.add('hide');$(s).classList.remove('act','mid');}}
 /* @cg 아이디 : 화면 가운데 큰 그림 (인물·무기·문양 아이디 또는 파일 경로), @cg off : 끄기 */
 function setCG(k){
   const el=$('cg');if(!k||k==='off'){el.classList.add('hide');return;}

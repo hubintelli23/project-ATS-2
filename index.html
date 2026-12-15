@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0 · 3D -->
+<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.13.1 · 3D -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -7,12 +7,13 @@
 <meta name="theme-color" content="#07060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.12.0)</title>
-<link rel="stylesheet" href="css/style.css?v=0.12.0">
+<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.13.1)</title>
+<link rel="stylesheet" href="css/style.css?v=0.13.1">
 </head>
 <body>
 <canvas id="gl"></canvas>
 <canvas id="ov"></canvas>
+<canvas id="vn" class="hide"></canvas>
 <div id="ui">
   <div id="title">
     <img id="logo" alt="ACTING SOUL : 0" src="assets/img/logo.webp">
@@ -180,24 +181,25 @@
 <!-- 1) 엔진 -->
 <script>/* 파일 점검: 빠진 파일·불러오기 오류를 모은다 (js/main.js가 화면에 알려 줌) */
 window.__loadErr=[];addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='SCRIPT')__loadErr.push(t.getAttribute('src').split('?')[0]+' — 파일을 찾을 수 없음');else if(e.filename)__loadErr.push(e.filename.split('/').slice(-2).join('/').split('?')[0]+' '+e.lineno+'줄 — '+e.message);},true);</script>
-<script src="js/engine.js?v=0.12.0"></script>
+<script src="js/engine.js?v=0.13.1"></script>
 <!-- 2) 분리 에셋: 이미지 목록 → 무기 아티팩트 → 아바타 캐릭터 → 이펙트 → 헤일로 → 아이템 → 배경 -->
-<script src="assets/images.js?v=0.12.0"></script>
-<script src="assets/weapons.js?v=0.12.0"></script>
-<script src="assets/avatars.js?v=0.12.0"></script>
-<script src="assets/effects.js?v=0.12.0"></script>
-<script src="assets/halos.js?v=0.12.0"></script>
-<script src="assets/items.js?v=0.12.0"></script>
-<script src="assets/backgrounds.js?v=0.12.0"></script>
+<script src="assets/images.js?v=0.13.1"></script>
+<script src="assets/weapons.js?v=0.13.1"></script>
+<script src="assets/avatars.js?v=0.13.1"></script>
+<script src="assets/effects.js?v=0.13.1"></script>
+<script src="assets/halos.js?v=0.13.1"></script>
+<script src="assets/items.js?v=0.13.1"></script>
+<script src="assets/backgrounds.js?v=0.13.1"></script>
+<script src="assets/vnbg.js?v=0.13.1"></script>
 <!-- 3) 게임 -->
-<script src="js/core.js?v=0.12.0"></script>
-<script src="js/story.js?v=0.12.0"></script>
-<script src="js/battle.js?v=0.12.0"></script>
-<script src="js/vadium.js?v=0.12.0"></script>
-<script src="js/singulis.js?v=0.12.0"></script>
-<script src="js/bosses.js?v=0.12.0"></script>
-<script src="js/finalboss.js?v=0.12.0"></script>
-<script src="js/practice.js?v=0.12.0"></script>
-<script src="js/main.js?v=0.12.0"></script>
+<script src="js/core.js?v=0.13.1"></script>
+<script src="js/story.js?v=0.13.1"></script>
+<script src="js/battle.js?v=0.13.1"></script>
+<script src="js/vadium.js?v=0.13.1"></script>
+<script src="js/singulis.js?v=0.13.1"></script>
+<script src="js/bosses.js?v=0.13.1"></script>
+<script src="js/finalboss.js?v=0.13.1"></script>
+<script src="js/practice.js?v=0.13.1"></script>
+<script src="js/main.js?v=0.13.1"></script>
 </body>
 </html>

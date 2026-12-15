@@ -349,3 +349,6 @@ body.touch #wq{flex-wrap:wrap;width:min(400px,90vw)}
 #fileErr{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99;max-width:min(680px,94vw);padding:10px 14px;border-radius:10px;
   background:rgba(40,6,14,.94);border:1px solid #ff6a7a;color:#ffe0e4;font-size:12px;line-height:1.55;box-shadow:0 0 18px rgba(255,80,100,.4)}
 #fileErr b{color:#ff9aa8;display:block;margin-bottom:3px}#fileErr small{display:block;opacity:.8;margin-top:4px}
+
+/* v0.13.1 — 한 명일 때 가운데, 두 명부터 양쪽 */
+#stand #stL.mid,#stand #stR.mid{left:50%;right:auto;translate:-50% 0}
