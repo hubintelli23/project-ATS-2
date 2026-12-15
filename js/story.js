@@ -12,6 +12,7 @@
      !end                체험판 종료
    ================================================================== */
 /* ---------------- speakers ---------------- */
+const STORY_VER='v0.14.0'; // 파일 점검용
 const SPK={
   '이든':{av:'eden',c:'#b49bff',full:'대행자 이든'},
   '네시스':{av:'nesis',c:'#9fdcff',full:'집행자 네시스'},
@@ -296,8 +297,8 @@ const RAW={
 > 네시스는 동료들 사이에서 이든과 시선을 맞추며, 오직 두 사람만이 아는 비밀을 간직한 채 안도의 미소를 지었다.
 네시스: 걱정 마세요, 이든. 이제 정말로... 우리 땅으로 돌아왔어요.
 이든: 그래. 돌아왔다. ...가자, 거점 기지로.
-[sys] 체험판은 여기까지입니다. 이어지는 제 3막 '기록을 베는 자와 인과의 탑'은 정식 버전에서 만나요.
-!end`
+%[sys] 체험판은 여기까지입니다. 이어지는 제 3막 '기록을 베는 자와 인과의 탑'은 정식 버전에서 만나요. (마스터 모드 → 전체 스토리를 켜면 이어서 볼 수 있어요)
+%!end`
 };
 const CHAPTERS=[
   {n:'프롤로그',t:'침묵의 약속',d:'스테일 마을의 대장간, 그리고 방주로'},
@@ -306,6 +307,8 @@ const CHAPTERS=[
 ];
 function parseScript(src){
   return src.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    if(l.startsWith('%')){const o=parseScript(l.slice(1))[0];o.trial=1;return o;} // 체험판 전용 줄
+    if(l==='!choice')return{t:'choice'};
     if(l.startsWith('#card ')){const[a,b]=l.slice(6).split('|');return{t:'card',n:a,x:b};}
     if(l.startsWith('@bg '))return{t:'bg',bg:l.slice(4).trim()};
     if(l.startsWith('@cg '))return{t:'cg',k:l.slice(4).trim()};
@@ -336,9 +339,11 @@ function nextStep(){
   const st=list[run.i++];
   if(!st){
     if(run.ch+1>SAVE.unlocked){SAVE.unlocked=run.ch+1;persist();}
-    if(SCRIPT[run.ch+1])startChapter(run.ch+1);else finish();
+    if(SCRIPT[run.ch+1]&&(run.ch<2||(typeof fullOn==='function'&&fullOn())))startChapter(run.ch+1);else finish();
     return;
   }
+  if(st.trial&&typeof fullOn==='function'&&fullOn())return nextStep(); // 전체 스토리: 체험판 끝 안내 건너뛰기
+  if(st.t==='choice'){showChoice();return;}
   if(st.t==='bg'){GS.bg=st.bg;GS.bgT=0;standClear();setCG('off');return nextStep();}
   if(st.t==='cg'){setCG(st.k);return nextStep();}
   if(st.t==='power'){setPower(st.who,st.on);return nextStep();}
@@ -378,7 +383,7 @@ function hideDialog(){show('dlg',false);show('dlgbar',false);show('stand',false)
 /* ---------------- 일러스트 대화 (비주얼 노벨식) ----------------
    말하는 인물의 전신 일러스트가 좌우에 선다. 말하는 사람은 밝게, 나머지는 어둡게. */
 const ST={L:null,R:null,lastId:null};
-/* 배치 규칙 (v0.13.1)
+/* 배치 규칙 (v0.14.0)
    · 한 명만 있을 때는 화면 가운데
    · 두 명 이상이 나오면 양쪽(왼쪽·오른쪽)으로 나눠 선다 — 주인공 일행(이든·네시스·에고)은 가능하면 왼쪽
    · 세 번째 인물이 말하면, 방금 말한 상대는 남기고 더 먼저 말한 쪽 자리와 바꾼다 */
@@ -430,7 +435,7 @@ function setCG(k){
 /* ---------------- 마스터 모드 ---------------- */
 function chapterSkip(){ // 남은 막 전체(전투 포함) 건너뛰기
   if(run.ch+1>SAVE.unlocked){SAVE.unlocked=run.ch+1;persist();}
-  hideDialog();if(SCRIPT[run.ch+1])startChapter(run.ch+1);else finish();
+  hideDialog();if(SCRIPT[run.ch+1]&&(run.ch<2||fullOn())&&!(()=>{const e=SCRIPT[run.ch].slice(-1)[0];return e.t==='end'&&!(e.trial&&fullOn());})())startChapter(run.ch+1);else if(SCRIPT[run.ch].some(s=>s.t==='choice'))showChoice();else finish();
 }
 function jumpToBattle(id){ // 대본에서 그 전투 위치를 찾아 바로 시작
   for(const ch in SCRIPT){const L=SCRIPT[ch];const i=L.findIndex(s=>s.t==='battle'&&s.id===id);if(i<0)continue;
@@ -445,11 +450,14 @@ function masterUI(){
   $('master').classList.toggle('off',!m.on);
   const O=$('mOpts');O.innerHTML='';
   for(const [k,label] of MASTER_OPTS){const b=document.createElement('button');b.className='tg'+(m[k]?' on':'');b.textContent=label;
-    b.onclick=()=>{m[k]=!m[k];persist();SFX.ui();masterUI();};O.appendChild(b);}
+    b.onclick=()=>{m[k]=!m[k];persist();SFX.ui();masterUI();if(k==='full')toast('전체 스토리 '+(m.full?'켜짐 — 엔딩까지 이어져요':'꺼짐 — 체험판(2막까지)'));};O.appendChild(b);}
   const F=document.createElement('div');F.className='mfill';  // 한 번 채우기 (전투 중)
   for(const [n,fn] of [['궁극기 게이지 채우기',()=>{P.ult.eden=P.ult.nesis=100;}],['링크 게이지 채우기',()=>{P.link=100;}]]){const b=document.createElement('button');b.className='sbtn';b.textContent=n;
     b.disabled=!m.on||!(typeof B!=='undefined'&&B);b.onclick=()=>{if(!B||!P)return;fn();SFX.ui();toast(n+' 완료');};F.appendChild(b);}
   O.appendChild(F);
+  const SJ=$('mStory');SJ.innerHTML='';
+  for(const c of chapterList()){const b=document.createElement('button');b.className='sbtn';b.textContent=c.n+' · '+c.t;b.disabled=!m.on;
+    b.onclick=()=>{SFX.ui();['title','chap','fin','master','pause','result','over','hud','ctrl','pauseB'].forEach(x=>show(x,false));if(B){B=null;FX.clear();}GS.paused=false;startChapter(c.i);};SJ.appendChild(b);}
   const J=$('mJump');J.innerHTML='';
   for(const id in BATTLE_NAMES){const b=document.createElement('button');b.className='sbtn';b.textContent=BATTLE_NAMES[id];b.disabled=!m.on;
     b.onclick=()=>{SFX.ui();jumpToBattle(id);};J.appendChild(b);}
@@ -518,10 +526,11 @@ $('chapBack').onclick=()=>{SFX.ui();show('chap',false);};
 $('fTitle').onclick=()=>toTitle();
 function buildChap(){
   const L=$('chapList');L.innerHTML='';
-  CHAPTERS.forEach((c,i)=>{const b=document.createElement('button');b.className='btn';
+  chapterList().forEach(c=>{const i=c.i;const b=document.createElement('button');b.className='btn';
     const lock=i>SAVE.unlocked&&!M('unlock');b.disabled=lock;
     b.innerHTML=`<span>${c.n} — ${c.t}</span><small>${lock?'🔒 이전 막을 끝내면 열려요':c.d}</small>`;
     b.onclick=()=>{SFX.ui();startChapter(i);};L.appendChild(b);});
+  $('chapSub').textContent=M('full')?'전체 스토리 · 프롤로그 ~ 제 18막 · 엔딩 A/B/C':'체험판 · 프롤로그 ~ 제 2막 (마스터 모드 → 전체 스토리를 켜면 끝까지)';
 }
 function toTitle(){if(typeof endPractice==='function')endPractice();
   ['fin','pause','over','result','hud','ctrl','pauseB','chap','card','map','interact','master','bWin','mBadge','stand','cg','gallery','bossSel','db'].forEach(i=>show(i,false));standClear();GS.map=false;hideDialog();releaseLock();

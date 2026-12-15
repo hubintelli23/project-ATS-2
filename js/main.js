@@ -5,10 +5,10 @@
 'use strict';
 /* 파일 점검 — GitHub에 일부 파일만 올렸을 때 무엇이 빠졌는지 타이틀 화면에 알려 준다 */
 (function fileCheck(){
-  // [파일, 이 파일이 최신(v0.13.1)이면 있어야 하는 것]
+  // [파일, 이 파일이 최신(v0.14.0)이면 있어야 하는 것]
   const NEED=[['assets/images.js',"applyEdenArt"],['assets/weapons.js',"WEAPONS.negScythe"],['assets/avatars.js',"AVATARS.nelitas"],
     ['assets/effects.js','FX'],['assets/halos.js','HALOS'],['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS.kenoba'],['assets/vnbg.js','VNBG.kenoba'],
-    ['js/core.js',"SAVE.gender"],['js/story.js',"standLayout"],['js/battle.js','ET.nelitas'],['js/vadium.js','ultName'],
+    ['js/core.js',"SAVE.gender"],['js/story.js',"STORY_VER==='v0.14.0'"],['js/story_full.js',"RAW_FULL[21]"],['js/battle.js','ET.nelitas'],['js/vadium.js','ultName'],
     ['js/singulis.js','singAllowed'],['js/bosses.js','dbPress'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','pracToggle']];
   const miss=[];for(const [f,g] of NEED){let ok=false;try{ok=!!eval(g);}catch(e){}if(!ok)miss.push(f);}
   window.__fileMiss=miss;showFileErr();
@@ -34,7 +34,7 @@ addEventListener('error',e=>{if(e.filename)setTimeout(showFileErr,0);});
     if(GS.paused)rdt=0;
     GS.t+=rdt;
     try{
-      const vn2d=!GS.view&&!(B&&(GS.mode==='battle'||GS.mode==='over'||GS.mode==='result'))&&(GS.mode==='dialog'||GS.mode==='card')&&GS.bg&&GS.bg!=='title';
+      const vn2d=!GS.view&&!(B&&(GS.mode==='battle'||GS.mode==='over'||GS.mode==='result'))&&(GS.mode==='dialog'||GS.mode==='card'||GS.mode==='choice')&&GS.bg&&GS.bg!=='title';
       VN.on(vn2d); // 스토리는 2D, 전투는 3D
       if(vn2d){VN.draw(GS.bg,rdt);dlgUpdate(rdt);ov.setTransform(1,0,0,1,0,0);ov.clearRect(0,0,ovc.width,ovc.height);}
       else if(GS.view==='halo'){STAGE.set('haloview');STAGE.draw(Math.min(.05,ms/1000));ov.setTransform(1,0,0,1,0,0);ov.clearRect(0,0,ovc.width,ovc.height);}

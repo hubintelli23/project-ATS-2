@@ -352,3 +352,8 @@ body.touch #wq{flex-wrap:wrap;width:min(400px,90vw)}
 
 /* v0.13.1 — 한 명일 때 가운데, 두 명부터 양쪽 */
 #stand #stL.mid,#stand #stR.mid{left:50%;right:auto;translate:-50% 0}
+/* v0.14.0 — 전체 스토리: 긴 목록 스크롤 · 엔딩 선택 */
+#chap .list{max-height:68vh;overflow-y:auto;touch-action:pan-y;padding-right:4px}
+#master{justify-content:safe center;overflow-y:auto;touch-action:pan-y}
+#master #mStory{max-height:30vh;overflow-y:auto;touch-action:pan-y}
+#choice{z-index:6}#choice .btn{width:min(86vw,460px);text-align:left;display:flex;flex-direction:column;gap:3px}#choice .btn small{font-weight:500;color:#a9a2c9;font-size:12px}

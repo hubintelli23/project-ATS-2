@@ -23,7 +23,7 @@ ET.abyss={name:'심연체',hp:150,r:16,spd:185,ai:'chaser',dmg:16,col:'#ff4a6a',
 ET.chainpost={name:'흑색 사슬 말뚝',hp:380,r:22,spd:0,ai:'dummy',col:'#6a6f80',armor:.85,hgt:2.6};
 for(const k of ['abi','mor'])ET[k].tier='high';ET.phasis.tier='high';
 
-const TOP_BOSSES={tiamat:'33막 · 카오스 - 타아마트',anubis:'34막 · 아포칼립스 - 아누비스'};
+const TOP_BOSSES={tiamat:'14막 · 카오스 - 티아마트',anubis:'14막 · 아포칼립스 - 아누비스'};
 
 /* ================================================================
    즉사기
