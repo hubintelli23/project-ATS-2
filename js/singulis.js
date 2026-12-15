@@ -12,6 +12,7 @@
    15초 동안 — 손 무기 고정 (X로 못 바꿈) · 파트너 에고 웨폰 둘 다 등 뒤로 · 등 뒤 헤일로 · 권능 집중
      아르케:     3타 공허 초승달 참격 / E 「공허 성참」 / 마무리 「종언의 일섬」
      아나비오시: 3타 봉합 참격(회복) / E 「죽은 시간의 봉합」 / 마무리 「레수렉티오 — 죽은 시간의 제단」(부활·회복)
+     Z: 짧게 = 등 뒤 에고 웨폰 호출 · 누른 채 1/2 (휴대폰: 호출 길게) = 두 에고 웨폰 중 골라서 호출 (각자 쿨타임, 둘 다 동시에 가능) (v0.14.1)
      R(짧게) 또는 15초가 끝나면 마무리 기술 → 원래 무기로 돌아온다
    마스터 모드: 싱귤리스를 다른 무기처럼 X로 바꿔 들 수 있다 (8번 · X + 8) — 시간 제한 없음, R(짧게) = 마무리 기술 (궁극기 게이지)
    ================================================================== */
@@ -50,7 +51,7 @@ function updateSing(dt){
   if(!B.sing){show('arT',false);return;}let txt='';
   for(const k of ['eden','nesis']){const a=B.sing[k];if(!a)continue;a.t-=dt;if(a.t<=0){singFinish(k);continue;}
     txt+=(txt?'   ':'')+SING[k].open+' · '+WEAPONS[SING[k].id].name+' '+a.t.toFixed(1)+'초';}
-  if(txt){setT($('arT'),txt+'  ·  R: 마무리');show('arT',true);}else show('arT',false);
+  if(txt){setT($('arT'),txt+'  ·  R: 마무리  ·  '+(inp.touch?'호출 길게':'Z 누른 채 1 / 2')+': 에고 웨폰 고르기');show('arT',true);}else show('arT',false);
 }
 /* 3타째 */
 function singFin(){

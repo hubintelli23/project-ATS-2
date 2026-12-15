@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.14.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.14.1
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.14.0';
+const VERSION='v0.14.1';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -123,6 +123,8 @@ window.addEventListener('keydown',e=>{
     if(dg&&inp.xDown){inp.pickW=+dg[2]-1;inp.xUsed=true;e.preventDefault();}
     else if(dg&&typeof PRAC!=='undefined'&&PRAC.on){pracToggle(+dg[2]-1);e.preventDefault();} // 연습장: 숫자만 = 제한 해제 켜기/끄기
   }
+  if(e.code==='KeyZ'&&zSelMode()){inp.zDown=true;inp.zUsed=false;inp.zT0=performance.now();e.preventDefault();return;} // 싱귤리스: 짧게 = 호출, 누르고 1/2 = 고르기
+  if(inp.zDown&&GS.mode==='battle'){const dz=/^(Digit|Numpad)([12])$/.exec(e.code);if(dz){inp.pickZ=+dz[2]-1;inp.zUsed=true;e.preventDefault();return;}}
   const a=KEYACT[e.code];
   if(a&&GS.mode==='battle'&&!GS.paused&&!GS.map){inp[a+'P']=true;e.preventDefault();}
   if(e.code==='KeyR'&&GS.mode==='battle'&&!GS.paused){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}
@@ -131,7 +133,10 @@ window.addEventListener('keydown',e=>{
   if((e.code==='Enter'||e.code==='Space'||e.code==='KeyF')&&GS.mode==='dialog'){dlgAdvance();e.preventDefault();}
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyR'&&inp.rDown){inp.rDown=false;inp.rRel=true;}
-  if(e.code==='KeyX'&&inp.xDown){inp.xDown=false;if(!inp.xUsed&&GS.mode==='battle'&&!GS.paused)inp.swapP=true;}}); // X만 눌렀다 떼면 다음 무기
+  if(e.code==='KeyX'&&inp.xDown){inp.xDown=false;if(!inp.xUsed&&GS.mode==='battle'&&!GS.paused)inp.swapP=true;}
+  if(e.code==='KeyZ'&&inp.zDown){inp.zDown=false;if(!inp.zUsed&&performance.now()-inp.zT0<350&&GS.mode==='battle'&&!GS.paused)inp.callP=true;}});
+/* 싱귤리스(아르케 · 아나비오시)를 든 동안에는 Z로 두 에고 웨폰 중 하나를 골라 소환 */
+function zSelMode(){return GS.mode==='battle'&&!GS.paused&&!GS.map&&typeof B!=='undefined'&&B&&typeof singOn==='function'&&P&&singOn(P.active);} // X만 눌렀다 떼면 다음 무기
 let wheelT=0;window.addEventListener('wheel',e=>{if(GS.mode!=='battle'||GS.paused||GS.map)return;const n=performance.now();if(n-wheelT>350&&Math.abs(e.deltaY)>4){wheelT=n;inp.swapP=true;}},{passive:true});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.atkDown=false;inp.rDown=false;inp.jx=inp.jy=0;});
 
@@ -186,8 +191,8 @@ applyUISetting();
 document.querySelectorAll('.cb').forEach(el=>{
   const a=el.dataset.a;
   el.addEventListener('pointerdown',e=>{audioInit();useTouch();el.setPointerCapture(e.pointerId);el.classList.add('press');
-    if(a==='atk'){inp.atkDown=true;inp.atkPress=true;inp.atkT0=performance.now();inp.atkCtrl=false;}else if(a==='r'){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}else if(a==='swap'){inp.swT0=performance.now();inp.swHeld=true;}else inp[a+'P']=true;if(a==='f'&&B&&B.db)dbPress();e.preventDefault();e.stopPropagation();});
-  const up=()=>{if(!el.classList.contains('press'))return;el.classList.remove('press');if(a==='atk'&&inp.atkDown){inp.atkDown=false;inp.atkRel=true;}if(a==='r'&&inp.rDown){inp.rDown=false;inp.rRel=true;}if(a==='swap'&&inp.swHeld){inp.swHeld=false;if(!inp.swLong)inp.swapP=true;inp.swLong=false;}};
+    if(a==='atk'){inp.atkDown=true;inp.atkPress=true;inp.atkT0=performance.now();inp.atkCtrl=false;}else if(a==='r'){inp.rDown=true;inp.rPress=true;inp.rT0=performance.now();}else if(a==='swap'){inp.swT0=performance.now();inp.swHeld=true;}else if(a==='call'&&zSelMode()){inp.zT0=performance.now();inp.zHeld=true;inp.zLong=false;}else inp[a+'P']=true;if(a==='f'&&B&&B.db)dbPress();e.preventDefault();e.stopPropagation();});
+  const up=()=>{if(!el.classList.contains('press'))return;el.classList.remove('press');if(a==='atk'&&inp.atkDown){inp.atkDown=false;inp.atkRel=true;}if(a==='r'&&inp.rDown){inp.rDown=false;inp.rRel=true;}if(a==='swap'&&inp.swHeld){inp.swHeld=false;if(!inp.swLong)inp.swapP=true;inp.swLong=false;}if(a==='call'&&inp.zHeld){inp.zHeld=false;if(!inp.zLong)inp.callP=true;inp.zLong=false;}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
 });
 function readMove(){
@@ -198,7 +203,7 @@ function readMove(){
   if(keys.ArrowLeft){inp.lookX-=6;inp.lookT=0;}if(keys.ArrowRight){inp.lookX+=6;inp.lookT=0;}
   if(keys.ArrowUp){inp.lookY-=4;inp.lookT=0;}if(keys.ArrowDown){inp.lookY+=4;inp.lookT=0;}
 }
-function clearPresses(){inp.pickW=-1;inp.dodgeP=inp.dashP=inp.qP=inp.eP=inp.rP=inp.tagP=inp.jumpP=inp.fP=inp.swapP=inp.callP=false;inp.atkPress=false;inp.lookX=inp.lookY=0;}
+function clearPresses(){inp.pickW=-1;inp.pickZ=-1;inp.dodgeP=inp.dashP=inp.qP=inp.eP=inp.rP=inp.tagP=inp.jumpP=inp.fP=inp.swapP=inp.callP=false;inp.atkPress=false;inp.lookX=inp.lookY=0;}
 
 function show(id,on){$(id).classList.toggle('hide',!on);}
 function flash(col,a){const f=$('flash');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=a||0.6;

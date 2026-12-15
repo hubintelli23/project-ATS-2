@@ -357,3 +357,11 @@ body.touch #wq{flex-wrap:wrap;width:min(400px,90vw)}
 #master{justify-content:safe center;overflow-y:auto;touch-action:pan-y}
 #master #mStory{max-height:30vh;overflow-y:auto;touch-action:pan-y}
 #choice{z-index:6}#choice .btn{width:min(86vw,460px);text-align:left;display:flex;flex-direction:column;gap:3px}#choice .btn small{font-weight:500;color:#a9a2c9;font-size:12px}
+/* v0.14.1 — 싱귤리스 중 에고 웨폰 선택 창 (Z 홀드) */
+#zq{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:8px;z-index:8;pointer-events:none}
+#zq .wqi{pointer-events:auto;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:110px;padding:8px 4px 6px;border-radius:10px;background:rgba(10,8,20,.85);border:1px solid rgba(255,255,255,.18);color:#fff;font-family:inherit;box-shadow:0 0 12px var(--c)}
+#zq .wqi i{width:30px;height:30px;background:center/contain no-repeat;filter:drop-shadow(0 0 6px var(--c))}
+#zq .wqi b{font-size:12px;color:var(--c)}#zq .wqi small{font-size:10px;opacity:.75}
+#zq .wqk{position:absolute;left:6px;top:4px;font-size:11px;font-weight:900;color:#fff;background:rgba(255,255,255,.14);border-radius:4px;padding:0 5px}
+#zq .wqi.off{opacity:.45;box-shadow:none}
+body.touch #zq{bottom:auto;top:30%}body.touch #zq .wqi{width:100px;padding:10px 4px}body.touch #zq .wqk{display:none}

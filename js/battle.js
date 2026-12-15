@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.12.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.14.1
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -62,7 +62,7 @@ let B=null,P=null;
 function newPlayer(x,y){
   return{x,y,face:-PI/2,active:'eden',hp:{eden:CH.eden.maxhp,nesis:CH.nesis.maxhp},atkT:0,combo:0,comboWin:0,sw:1,
     dashT:0,dashI:0,dashCd:0,dvx:0,dvy:0,iT:0,perfectUsed:false,cdQ:{eden:0,nesis:0},cdE:{eden:0,nesis:0},tagCd:0,link:0,r:14,
-    held:{eden:'sentia',nesis:'eruptio'},back:{eden:'sensus',nesis:'klausroom'},cdZ:{eden:0,nesis:0},swCd:0,ult:{eden:0,nesis:0},rHold:-1,
+    held:{eden:'sentia',nesis:'eruptio'},back:{eden:'sensus',nesis:'klausroom'},cdZ:{eden:0,nesis:0},cdZw:{},swCd:0,ult:{eden:0,nesis:0},rHold:-1,
     holdT:-1,atkBuf:0,pend:[],pose:null,poseT:0,poseD:1,mvx:0,mvy:0,moving:0,hz:0,vz:0,airPress:false,airAtkUsed:false,plunge:false,landShock:false,
     rig:{eden:makeAvatar('eden'),nesis:makeAvatar('nesis')}};
 }
@@ -92,7 +92,7 @@ function startBattle(id){
   if(id==='nelitas'){SFX.boss();setTimeout(()=>B&&bark('넬리타스','이것이... 정녕 인간의 영혼에서 뿜어져 나오는 격이란 말이냐? 내 허무가... 도리어 너라는 구멍 속으로 빨려 들어가고 있군.'),500);}
   if(id==='outpost')setTimeout(()=>B&&bark('푸로르','분노의 우니타스, 대행자의 뒤를 받쳐!'),400);
   if(!inp.touch)banner('<b>조작</b> · 화면을 클릭하면 마우스로 시점을 돌립니다 · <b>M</b> 지도 · <b>Esc</b> 설정',3500);
-  inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;show('arT',false);
+  inp.wqOpen=inp.xDown=inp.swHeld=inp.swLong=false;inp.zqOpen=inp.zDown=inp.zHeld=inp.zLong=false;show('arT',false);
   if(!def.practice&&PRAC.on)endPractice();
   updateHudStatic();masterRefresh();
 }
@@ -215,11 +215,11 @@ function updatePlayer(dt){
   P.x=clamp(P.x,24,B.w-24);P.y=clamp(P.y,24,B.h-24);
   if(P.dashT<=0)for(const e of B.en){if(!e.alive||e.spawnT>0)continue;const d=dist(P,e),m=P.r+e.r;if(d<m&&d>0){const k=(m-d)/d;P.x+=(P.x-e.x)*k*.5;P.y+=(P.y-e.y)*k*.5;}}
   if(B.core){const d=dist(P,B.core),m=P.r+B.core.r;if(d<m&&d>0){const k=(m-d)/d;P.x+=(P.x-B.core.x)*k;P.y+=(P.y-B.core.y)*k;}}
-  if(M('nocd')){P.cdQ.eden=P.cdQ.nesis=P.cdE.eden=P.cdE.nesis=P.cdZ.eden=P.cdZ.nesis=0;P.swCd=Math.min(P.swCd,0);P.tagCd=Math.min(P.tagCd,0);P.dashCd=Math.min(P.dashCd,0);}
+  if(M('nocd')){P.cdQ.eden=P.cdQ.nesis=P.cdE.eden=P.cdE.nesis=P.cdZ.eden=P.cdZ.nesis=0;P.cdZw={};P.swCd=Math.min(P.swCd,0);P.tagCd=Math.min(P.tagCd,0);P.dashCd=Math.min(P.dashCd,0);}
   if(M('link')){P.link=100;P.ult.eden=P.ult.nesis=100;}
   if(M('ultinf'))P.ult.eden=P.ult.nesis=100;if(M('linkinf'))P.link=100; // 연습장 제한 해제
   P.atkT-=dt;P.comboWin-=dt;P.dashI-=dt;P.dashCd-=dt;P.iT-=dt;P.tagCd-=dt;P.atkBuf-=dt;P.poseT+=dt;
-  for(const k of ['eden','nesis']){P.cdQ[k]-=dt;P.cdE[k]-=dt;P.cdZ[k]-=dt;}P.swCd-=dt;
+  for(const k of ['eden','nesis']){P.cdQ[k]-=dt;P.cdE[k]-=dt;P.cdZ[k]-=dt;}for(const w in P.cdZw)P.cdZw[w]-=dt;P.swCd-=dt;
   if(P.pose&&P.poseT>=P.poseD)P.pose=null;
   for(const q of P.pend){q.t-=dt;if(q.t<=0&&!q.done){q.done=1;q.fn();}}P.pend=P.pend.filter(q=>!q.done);
   const o=other();if(P.hp[o]>0)P.hp[o]=Math.min(CH[o].maxhp,P.hp[o]+CH[o].maxhp*0.012*dt);
@@ -250,7 +250,11 @@ function updatePlayer(dt){
   if(inp.swapP&&canHold(nextWeapon(P.active)))doSwap();
   if(inp.pickW>=0){const id=arsenalOf(P.active)[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
   wqUpdate();
-  if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
+  if(singOn(P.active)){ // 싱귤리스: 등 뒤 두 에고 웨폰 — 짧게 Z = 기본, Z 누른 채 1/2 = 골라서 (각자 쿨타임)
+    if(inp.pickZ>=0){const id=CH[P.active].weapons[inp.pickZ];if(zReady(id))doCall(id);else ftxt(P.x,P.y,WEAPONS[id].name+' — 준비 중','#c9b6ff',0,2.6);inp.pickZ=-1;inp.zqOpen=false;}
+    if(inp.callP){const W=CH[P.active].weapons,first=W.includes(backOf(P.active))?backOf(P.active):W[0],id=zReady(first)?first:W.find(zReady);if(id)doCall(id);}
+  }else if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
+  zqUpdate();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
   if(inp.rCancel){inp.rCancel=false;P.rHold=-1;}
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
@@ -329,6 +333,23 @@ function rHoldAct(){
   else if(P.ult[P.active]>=100&&singAllowed())startSing();
   else ftxt(P.x,P.y,P.ult[P.active]>=100?'아직 열리지 않은 힘입니다':'링크 게이지 부족','#c9b6ff',0,2.6);
 }
+/* 에고 웨폰 선택 창 (싱귤리스 중) — PC: Z를 누르고 있으면 뜨고 1/2로 고른다 · 휴대폰: 호출 버튼을 길게 누르면 뜨고 눌러 고른다 */
+function zqBuild(){
+  const k=P.active,el=$('zq');let h='';
+  CH[k].weapons.forEach((id,i)=>{const col=KIT[id].col,it=IMAGES.icons[id]||IMAGES.icons[WEAPONS[id].icon],cd=Math.max(0,P.cdZw[id]||0),out=B.egos.some(g=>g.id===id);
+    h+=`<button class="wqi${zReady(id)?'':' off'}" data-i="${i}" style="--c:${col}"><span class="wqk">${i+1}</span>${it?`<i style="background-image:url(${imgSrc(it.file)})"></i>`:''}<b>${WEAPONS[id].name}</b><small>${out?'소환 중':cd>0?cd.toFixed(1)+'초':KIT[id].call.n}</small></button>`;});
+  el.innerHTML=h;el.dataset.k=k+CH[k].weapons.map(id=>zReady(id)?1:0).join('')+CH[k].weapons.map(id=>Math.ceil(Math.max(0,P.cdZw[id]||0))).join('');
+  el.querySelectorAll('.wqi').forEach(b=>b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();inp.pickZ=+b.dataset.i;});
+}
+function zqUpdate(){
+  const el=$('zq');if(!el)return;const now=performance.now(),s=singOn(P.active);
+  if(s&&inp.zHeld&&!inp.zLong&&now-inp.zT0>350){inp.zLong=true;inp.zqOpen=true;}
+  if(!s)inp.zqOpen=false;
+  const open=s&&((inp.zDown&&now-inp.zT0>200)||inp.zqOpen);
+  if(open){const k=P.active+CH[P.active].weapons.map(id=>zReady(id)?1:0).join('')+CH[P.active].weapons.map(id=>Math.ceil(Math.max(0,P.cdZw[id]||0))).join('');if(el.classList.contains('hide')||el.dataset.k!==k)zqBuild();}
+  setC(el,'hide',!open);
+}
+document.addEventListener('pointerdown',e=>{if(inp.zqOpen&&!e.target.closest('#zq,#bCall'))inp.zqOpen=false;},true);
 /* 무기 빠른 선택 창 — PC: X를 누르고 있으면 뜨고 숫자로 고른다 · 휴대폰: 무기 버튼을 길게 누르면 뜨고 눌러 고른다 */
 function wqBuild(){
   const k=P.active,el=$('wq');let h='';
@@ -347,8 +368,9 @@ function wqUpdate(){
 }
 /* ---------- 호출 (Z): 등 뒤의 무기가 에고로 변해 한 번 공격하고 돌아온다 ---------- */
 const EGO_T={out:.25,form:.18,atk:.6,back:.3};
-function doCall(){
-  const k=P.active,id=backOf(k),K=KIT[id];P.cdZ[k]=K.call.cd;setPose('cast',.3);
+function zReady(id){return !!id&&(P.cdZw[id]||0)<=0&&!B.egos.some(g=>g.id===id);}
+function doCall(pick){
+  const k=P.active,id=pick||backOf(k),K=KIT[id];if(pick&&singOn(k))P.cdZw[id]=K.call.cd;else P.cdZ[k]=K.call.cd;setPose('cast',.3);
   const tg=nearestEnemy(P.x,P.y,420);const ang=tg?angTo(P,tg):P.face;
   const tx=tg?tg.x-Math.cos(ang)*(tg.r+40):P.x+Math.cos(ang)*150,ty=tg?tg.y-Math.sin(ang)*(tg.r+40):P.y+Math.sin(ang)*150;
   const eg={id,owner:k,t:0,ang,x:P.x,y:P.y,tx:clamp(tx,30,B.w-30),ty:clamp(ty,30,B.h-30),tg,fired:false};
