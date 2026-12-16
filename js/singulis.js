@@ -1,11 +1,10 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.9.11
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.15.0
    js/singulis.js — 싱귤리스(최종 무기) 개방 · 이든 아르케 / 네시스 아나비오시
 
    이든   「공허 개방」 → 아르케     (보이드셰이드가 부서진 뒤 드러난 진정한 성검)
    네시스 「흡융 개방」 → 아나비오시 (싱귤리스 · 흡융의 검 · 죽은 시간을 이어 붙이는 부활의 제단)
-   거의 마지막에 열리는 능력 — 본편 체험판(0~2막)에서는 잠겨 있다.
-   사용할 수 있는 곳: 연습장 · 보스전 · 마스터 모드가 켜져 있을 때 (모든 전투)
+   사용할 수 있는 곳: 모든 전투 (v0.15.0 — 개인 궁극기 게이지가 가득 차면 언제든)
 
    발동: 궁극기 게이지 100% · R 0.5초 홀딩 (휴대폰: 궁극기 버튼 길게) — 지금 싸우는 캐릭터의 싱귤리스가 열린다 (궁극기 게이지 사용)
          단, 링크 게이지가 100%면 R 홀딩은 기존대로 링크 0 (협동 스킬)이 우선이다
@@ -31,7 +30,7 @@ KIT.anabiosi={col:'#d0306a',e:{n:'죽은 시간의 봉합',full:'아나비오시
 const ownerOfSing=id=>id==='arche'?'eden':id==='anabiosi'?'nesis':null;
 /* 싱귤리스를 들면 파트너 둘 다 등 뒤 */
 function backFor(k,held){return SING_IDS.includes(held)?CH[k].weapons:P.back[k];}
-function singAllowed(){return (typeof PRAC!=='undefined'&&PRAC.on)||!!(B&&B.def&&B.def.bossMode)||SAVE.master.on;}
+function singAllowed(){return true;} // v0.15.0: 개인 궁극기 게이지가 가득 차면 모든 전투에서 개방 가능
 function singOn(k){return !!(B&&B.sing&&B.sing[k]);}
 function singReady(){const k=P.active;return !!B&&!singOn(k)&&P.ult[k]>=100&&singAllowed()&&P.hp[k]>0;}
 function startSing(){

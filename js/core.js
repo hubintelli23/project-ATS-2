@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.14.1
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.16.0
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.14.1';
+const VERSION='v0.16.0';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -86,6 +86,11 @@ const SFX={
   slashN(){if(gate('sl',40)){noise(0.16,0.13,900);tone(240,0.16,'sawtooth',0.04,-120);}},
   heavy(){noise(0.3,0.18,600);tone(160,0.35,'sawtooth',0.06,-90);},
   hit(){if(gate('hit',35)){noise(0.07,0.14,1400);tone(150,0.07,'square',0.04,-70);}},
+  /* 타격음 (v0.16.0): 짧은 '딱'(고음 잡음) + 묵직한 '쿵'(저음) — w가 클수록 크고 낮게 */
+  impact(w,crit){if(!gate('imp',28))return;w=w||.45;
+    noise(0.045+.03*w,0.1+.12*w,2600+1800*(1-w));tone(110-30*w,0.09+.1*w,'sine',0.1+.12*w,-60);tone(220,0.05,'square',0.025+.03*w,-140);
+    if(w>=.75)noise(0.18,0.08,420);if(crit)tone(1700,0.12,'triangle',0.05,-300,0.01);},
+  kill(){if(gate('kill',50)){tone(70,0.22,'sine',0.16,-30);noise(0.16,0.1,700);}},
   dash(){noise(0.16,0.07,4200);},
   perfect(){tone(1320,0.25,'sine',0.07);tone(1760,0.35,'sine',0.05,0,0.06);},
   void(){tone(160,0.9,'sawtooth',0.05,-110);tone(80,1.0,'sine',0.14,-40);noise(0.6,0.05,300);},
@@ -111,10 +116,15 @@ const GS={mode:'title',t:0,bg:'title',paused:false,locked:false,map:false,view:n
 const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyZ:'call'}; // X(무기)는 아래에서 따로 — 짧게 누르면 다음 무기, X + 숫자는 바로 그 무기
 window.addEventListener('keydown',e=>{
   audioInit();
-  if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();if(!e.repeat)toggleMasterMode();return;}
+  if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();if(!e.repeat){if(GS.mode==='battle'&&!GS.paused)toggleMQ();else toggleMasterMode();}return;} // 전투 중: 마스터 빠른 창 (멈추지 않음)
   if(e.code==='Tab'||(e.code==='Space'&&GS.mode==='battle'))e.preventDefault();
   if(e.repeat)return;
   keys[e.code]=true;autoUI('pc');
+  { // 설정 창 · 마스터 모드 창이 열려 있으면 숫자키 0~9 = 마스터 항목 켜기/끄기 (v0.15.0)
+    const dm=/^(Digit|Numpad)([0-9])$/.exec(e.code),mOpen=!$('master').classList.contains('hide'),pOpen=!$('pause').classList.contains('hide'),qOpen=!$('mq').classList.contains('hide');
+    if(dm&&(mOpen||pOpen||qOpen)){masterToggleIdx(+dm[2]);e.preventDefault();return;}
+    if(e.code==='Escape'&&qOpen){toggleMQ(false);e.preventDefault();return;}
+  }
   if(e.code==='KeyF'&&B&&B.db&&GS.mode==='battle'&&!GS.paused)dbPress();
   if(e.code==='KeyP'&&GS.mode==='battle')togglePrac(); // 연습장 시스템 창 // 즉사기 파훼는 프레임과 상관없이 바로 판정
   if(GS.mode==='battle'&&!GS.paused&&!GS.map){

@@ -12,7 +12,7 @@
      !end                체험판 종료
    ================================================================== */
 /* ---------------- speakers ---------------- */
-const STORY_VER='v0.14.0'; // 파일 점검용
+const STORY_VER='v0.15.1'; // 파일 점검용
 const SPK={
   '이든':{av:'eden',c:'#b49bff',full:'대행자 이든'},
   '네시스':{av:'nesis',c:'#9fdcff',full:'집행자 네시스'},
@@ -449,8 +449,8 @@ function masterUI(){
   const m=SAVE.master;$('mOn').textContent='마스터 모드: '+(m.on?'켜짐':'꺼짐');$('mOn').classList.toggle('gold',m.on);
   $('master').classList.toggle('off',!m.on);
   const O=$('mOpts');O.innerHTML='';
-  for(const [k,label] of MASTER_OPTS){const b=document.createElement('button');b.className='tg'+(m[k]?' on':'');b.textContent=label;
-    b.onclick=()=>{m[k]=!m[k];persist();SFX.ui();masterUI();if(k==='full')toast('전체 스토리 '+(m.full?'켜짐 — 엔딩까지 이어져요':'꺼짐 — 체험판(2막까지)'));};O.appendChild(b);}
+  MASTER_OPTS.forEach(([k,label],i)=>{const b=document.createElement('button');b.className='tg'+(m[k]?' on':'');b.innerHTML=`<span class="pk">${i+1}</span>`;b.appendChild(document.createTextNode(label));
+    b.onclick=()=>{m[k]=!m[k];persist();SFX.ui();masterUI();if(k==='full')toast('전체 스토리 '+(m.full?'켜짐 — 엔딩까지 이어져요':'꺼짐 — 체험판(2막까지)'));pmBuild();};O.appendChild(b);});
   const F=document.createElement('div');F.className='mfill';  // 한 번 채우기 (전투 중)
   for(const [n,fn] of [['궁극기 게이지 채우기',()=>{P.ult.eden=P.ult.nesis=100;}],['링크 게이지 채우기',()=>{P.link=100;}]]){const b=document.createElement('button');b.className='sbtn';b.textContent=n;
     b.disabled=!m.on||!(typeof B!=='undefined'&&B);b.onclick=()=>{if(!B||!P)return;fn();SFX.ui();toast(n+' 완료');};F.appendChild(b);}
@@ -469,6 +469,26 @@ function masterRefresh(){ // 버튼·배지 표시 갱신
   show('mMaster',SAVE.master.on);show('pMaster',SAVE.master.on||!!(typeof B!=='undefined'&&B&&B.def&&B.def.bossMode)); // 보스전에서는 꺼져 있어도 켤 수 있게 // 마스터 모드가 꺼져 있으면 마스터 UI를 숨긴다
 }
 function openMaster(){masterUI();show('master',true);}
+/* 마스터 항목 번호: 0 = 마스터 모드 켜기/끄기, 1~9 = MASTER_OPTS 순서 (v0.15.0)
+   설정(일시정지) 창이나 마스터 모드 창이 열려 있을 때 숫자키로 바로 켜고 끈다 */
+function masterToggleIdx(i){
+  const m=SAVE.master;let label;
+  if(i===0){m.on=!m.on;label='마스터 모드 '+(m.on?'켜짐':'꺼짐');}
+  else{const o=MASTER_OPTS[i-1];if(!o)return;m[o[0]]=!m[o[0]];label=o[1]+' — '+(m[o[0]]?'켜짐':'꺼짐');}
+  persist();SFX.ui();toast(label);
+  if(!$('master').classList.contains('hide'))masterUI();pmBuild();masterRefresh();
+  if(typeof updateHudStatic==='function'&&typeof B!=='undefined'&&B)updateHudStatic();
+}
+/* 전투 중 ` · F2 : 마스터 빠른 창 (전투를 멈추지 않음, 숫자키로 켜고 끄기, 다시 누르거나 Esc로 닫기) */
+function toggleMQ(v){const el=$('mq');const on=v===undefined?el.classList.contains('hide'):v;el.classList.toggle('hide',!on);if(on){pmBuild('mq');SFX.ui();}}
+function pmBuild(id){ // 설정 창 오른쪽 · 전투 중 빠른 창: 마스터 모드 항목
+  if(!id){pmBuild('pMst');if(!$('mq').classList.contains('hide'))pmBuild('mq');return;}
+  const el=$(id);if(!el)return;const m=SAVE.master;
+  let h='<div class="pmt">마스터 모드 <small>숫자키로 켜고 끄기'+(id==='mq'?' · ` / F2 / Esc 닫기':'')+'</small></div>';
+  h+=`<button class="tg pm${m.on?' on':''}" data-i="0"><span class="pk">0</span>마스터 모드: ${m.on?'켜짐':'꺼짐'}</button>`;
+  MASTER_OPTS.forEach(([k,l],i)=>{h+=`<button class="tg pm${m[k]?' on':''}${m.on?'':' dim'}" data-i="${i+1}"><span class="pk">${i+1}</span>${l}</button>`;});
+  el.innerHTML=h;el.querySelectorAll('button').forEach(b=>b.onclick=()=>masterToggleIdx(+b.dataset.i));
+}
 /* F2 / ` : 마스터 모드 켜기·끄기 */
 function toggleMasterMode(){
   SAVE.master.on=!SAVE.master.on;persist();SFX.ui();
@@ -480,7 +500,7 @@ function toggleMasterMode(){
 let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600);}
 $('mHalo').onclick=()=>{SFX.ui();show('master',false);openHaloView();};
-$('mOn').onclick=()=>{SAVE.master.on=!SAVE.master.on;persist();SFX.ui();masterUI();};
+$('mOn').onclick=()=>{SAVE.master.on=!SAVE.master.on;persist();SFX.ui();masterUI();pmBuild();};
 $('mClose').onclick=()=>{SFX.ui();show('master',false);masterRefresh();if(!$('bossSel').classList.contains('hide'))bsMasterUI();if(!$('chap').classList.contains('hide'))buildChap();};
 $('mMaster').onclick=()=>{audioInit();SFX.ui();openMaster();};
 $('bChapSkip').addEventListener('click',e=>{e.stopPropagation();SFX.ui();chapterSkip();});
