@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.15.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.17.0
    js/singulis.js — 싱귤리스(최종 무기) 개방 · 이든 아르케 / 네시스 아나비오시
 
    이든   「공허 개방」 → 아르케     (보이드셰이드가 부서진 뒤 드러난 진정한 성검)
@@ -7,7 +7,7 @@
    사용할 수 있는 곳: 모든 전투 (v0.15.0 — 개인 궁극기 게이지가 가득 차면 언제든)
 
    발동: 궁극기 게이지 100% · R 0.5초 홀딩 (휴대폰: 궁극기 버튼 길게) — 지금 싸우는 캐릭터의 싱귤리스가 열린다 (궁극기 게이지 사용)
-         단, 링크 게이지가 100%면 R 홀딩은 기존대로 링크 0 (협동 스킬)이 우선이다
+         v0.17.0: 개방 키는 V (휴대폰: 각성 버튼). R 홀딩은 공명(링크 0) 전용
    15초 동안 — 손 무기 고정 (X로 못 바꿈) · 파트너 에고 웨폰 둘 다 등 뒤로 · 등 뒤 헤일로 · 권능 집중
      아르케:     3타 공허 초승달 참격 / E 「공허 성참」 / 마무리 「종언의 일섬」
      아나비오시: 3타 봉합 참격(회복) / E 「죽은 시간의 봉합」 / 마무리 「레수렉티오 — 죽은 시간의 제단」(부활·회복)
@@ -29,9 +29,12 @@ KIT.anabiosi={col:'#d0306a',e:{n:'죽은 시간의 봉합',full:'아나비오시
   combo:[{d:.3,r:118,a:2.6,dmg:18},{d:.3,r:118,a:2.6,dmg:18},{d:.44,r:134,a:3.0,dmg:30,fin:'sing'}]};
 const ownerOfSing=id=>id==='arche'?'eden':id==='anabiosi'?'nesis':null;
 /* 싱귤리스를 들면 파트너 둘 다 등 뒤 */
-function backFor(k,held){return SING_IDS.includes(held)?CH[k].weapons:P.back[k];}
+/* 등 뒤 무기 (v0.17.0): 에고 웨폰 둘 중 하나를 들면 다른 하나만, 그 밖의 무기(바디움·아르케·아나비오시 등)를 들면 두 자루 모두 */
+function backFor(k,held){return CH[k].weapons.includes(held)?P.back[k]:CH[k].weapons;}
 function singAllowed(){return true;} // v0.15.0: 개인 궁극기 게이지가 가득 차면 모든 전투에서 개방 가능
 function singOn(k){return !!(B&&B.sing&&B.sing[k]);}
+/* Z 홀드로 두 에고 웨폰 중 골라 소환하는 상태 (v0.17.0): 에고 웨폰이 아닌 무기를 들고 있을 때 (두 자루 모두 등 뒤) */
+function egoPickOn(k){return singOn(k)||(!!B&&typeof heldOf==='function'&&!CH[k].weapons.includes(heldOf(k)));}
 function singReady(){const k=P.active;return !!B&&!singOn(k)&&P.ult[k]>=100&&singAllowed()&&P.hp[k]>0;}
 function startSing(){
   if(!B)return;const k=P.active,S=SING[k];if(singOn(k))return;
@@ -50,7 +53,7 @@ function updateSing(dt){
   if(!B.sing){show('arT',false);return;}let txt='';
   for(const k of ['eden','nesis']){const a=B.sing[k];if(!a)continue;a.t-=dt;if(a.t<=0){singFinish(k);continue;}
     txt+=(txt?'   ':'')+SING[k].open+' · '+WEAPONS[SING[k].id].name+' '+a.t.toFixed(1)+'초';}
-  if(txt){setT($('arT'),txt+'  ·  R: 마무리  ·  '+(inp.touch?'호출 길게':'Z 누른 채 1 / 2')+': 에고 웨폰 고르기');show('arT',true);}else show('arT',false);
+  if(txt){setT($('arT'),txt+'  ·  '+(inp.touch?'각성':'V')+': 마무리  ·  '+(inp.touch?'호출 길게':'Z 누른 채 1 / 2')+': 에고 웨폰 고르기');show('arT',true);}else show('arT',false);
 }
 /* 3타째 */
 function singFin(){

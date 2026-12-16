@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.16.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.17.0
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.16.0';
+const VERSION='v0.17.0';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -113,7 +113,7 @@ const keys={};
 const inp={mx:0,my:0,jx:0,jy:0,atkDown:false,atkPress:false,atkRel:false,atkCtrl:false,dodgeP:false,dashP:false,qP:false,eP:false,rP:false,tagP:false,jumpP:false,fP:false,swapP:false,callP:false,
   lookX:0,lookY:0,lookT:9,touch:false};
 const GS={mode:'title',t:0,bg:'title',paused:false,locked:false,map:false,view:null};
-const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyZ:'call'}; // X(무기)는 아래에서 따로 — 짧게 누르면 다음 무기, X + 숫자는 바로 그 무기
+const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyZ:'call',KeyV:'awake'}; // X(무기)는 아래에서 따로 — 짧게 누르면 다음 무기, X + 숫자는 바로 그 무기
 window.addEventListener('keydown',e=>{
   audioInit();
   if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();if(!e.repeat){if(GS.mode==='battle'&&!GS.paused)toggleMQ();else toggleMasterMode();}return;} // 전투 중: 마스터 빠른 창 (멈추지 않음)
@@ -146,7 +146,7 @@ window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyR'&&inp.r
   if(e.code==='KeyX'&&inp.xDown){inp.xDown=false;if(!inp.xUsed&&GS.mode==='battle'&&!GS.paused)inp.swapP=true;}
   if(e.code==='KeyZ'&&inp.zDown){inp.zDown=false;if(!inp.zUsed&&performance.now()-inp.zT0<350&&GS.mode==='battle'&&!GS.paused)inp.callP=true;}});
 /* 싱귤리스(아르케 · 아나비오시)를 든 동안에는 Z로 두 에고 웨폰 중 하나를 골라 소환 */
-function zSelMode(){return GS.mode==='battle'&&!GS.paused&&!GS.map&&typeof B!=='undefined'&&B&&typeof singOn==='function'&&P&&singOn(P.active);} // X만 눌렀다 떼면 다음 무기
+function zSelMode(){return GS.mode==='battle'&&!GS.paused&&!GS.map&&typeof B!=='undefined'&&B&&typeof egoPickOn==='function'&&P&&egoPickOn(P.active);} // X만 눌렀다 떼면 다음 무기
 let wheelT=0;window.addEventListener('wheel',e=>{if(GS.mode!=='battle'||GS.paused||GS.map)return;const n=performance.now();if(n-wheelT>350&&Math.abs(e.deltaY)>4){wheelT=n;inp.swapP=true;}},{passive:true});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.atkDown=false;inp.rDown=false;inp.jx=inp.jy=0;});
 

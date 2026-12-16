@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.16.0 · 3D -->
+<!-- 액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.17.0 · 3D -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#07060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.16.0)</title>
-<link rel="stylesheet" href="css/style.css?v=0.16.0">
+<title>액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판 v0.17.0)</title>
+<link rel="stylesheet" href="css/style.css?v=0.17.0">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -85,7 +85,7 @@
       <div><span class="key">좌클릭</span> 공격 · <span class="key">홀딩 0.5초</span> 강공격</div>
       <div><span class="key">우클릭</span> 대쉬 · <span class="key">Shift</span> 회피</div>
       <div><span class="key">Space</span> 점프 → <span class="key">좌클릭</span> 점프 공격 · <span class="key">Ctrl+좌클릭</span> 점프 강공격</div>
-      <div><span class="key">R</span> 궁극기 · <span class="key">R 홀딩 0.5초</span> 링크 0 (링크 100%) · 싱귤리스 개방 (궁극기 100%)</div>
+      <div><span class="key">R</span> 궁극기 · <span class="key">R 홀딩 0.5초</span> 공명 · 링크 0 (링크 100%) · <span class="key">V</span> 각성: 아르케·아나비오시 (개인 궁극기 100%)</div>
       <div><span class="key">X</span>·<span class="key">휠</span> 다음 무기 · <span class="key">X</span>+<span class="key">숫자</span> 바로 선택 · <span class="key">Z</span> 호출 · <span class="key">Tab</span> 캐릭터 전환</div>
       <div><span class="key">F</span> 줍기 · <span class="key">M</span> 지도 · <span class="key">Esc</span> 설정 · <span class="key">F2</span> 마스터 <b id="ksH"></b></div>
     </div>
@@ -104,7 +104,8 @@
       <div class="cb" id="bDash" data-a="dash">대쉬</div>
       <div class="cb" id="bQ" data-a="q"><span id="skQ">공허</span><small>Q</small><div class="cd hide" id="cdQ"></div></div>
       <div class="cb" id="bE" data-a="e"><span id="skE">뇌격</span><small>E</small><div class="cd hide" id="cdE"></div></div>
-      <div class="cb" id="bR" data-a="r">궁극기<small>길게: 링크 · 개방</small></div>
+      <div class="cb" id="bR" data-a="r">궁극기<small>길게: 공명(링크)</small></div>
+      <div class="cb" id="bV" data-a="awake">각성<small>V</small></div>
       <div class="cb" id="bTag" data-a="tag"><span id="tgN">교대</span><div class="cd hide" id="cdT"></div></div>
       <div class="cb" id="bJump" data-a="jump">점프</div>
       <div class="cb" id="bSwap" data-a="swap"><span id="swN">무기</span><small>무기 전환 · 길게: 선택</small></div>
@@ -192,26 +193,26 @@
 <!-- 1) 엔진 -->
 <script>/* 파일 점검: 빠진 파일·불러오기 오류를 모은다 (js/main.js가 화면에 알려 줌) */
 window.__loadErr=[];addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='SCRIPT')__loadErr.push(t.getAttribute('src').split('?')[0]+' — 파일을 찾을 수 없음');else if(e.filename)__loadErr.push(e.filename.split('/').slice(-2).join('/').split('?')[0]+' '+e.lineno+'줄 — '+e.message);},true);</script>
-<script src="js/engine.js?v=0.16.0"></script>
+<script src="js/engine.js?v=0.17.0"></script>
 <!-- 2) 분리 에셋: 이미지 목록 → 무기 아티팩트 → 아바타 캐릭터 → 이펙트 → 헤일로 → 아이템 → 배경 -->
-<script src="assets/images.js?v=0.16.0"></script>
-<script src="assets/weapons.js?v=0.16.0"></script>
-<script src="assets/avatars.js?v=0.16.0"></script>
-<script src="assets/effects.js?v=0.16.0"></script>
-<script src="assets/halos.js?v=0.16.0"></script>
-<script src="assets/items.js?v=0.16.0"></script>
-<script src="assets/backgrounds.js?v=0.16.0"></script>
-<script src="assets/vnbg.js?v=0.16.0"></script>
+<script src="assets/images.js?v=0.17.0"></script>
+<script src="assets/weapons.js?v=0.17.0"></script>
+<script src="assets/avatars.js?v=0.17.0"></script>
+<script src="assets/effects.js?v=0.17.0"></script>
+<script src="assets/halos.js?v=0.17.0"></script>
+<script src="assets/items.js?v=0.17.0"></script>
+<script src="assets/backgrounds.js?v=0.17.0"></script>
+<script src="assets/vnbg.js?v=0.17.0"></script>
 <!-- 3) 게임 -->
-<script src="js/core.js?v=0.16.0"></script>
-<script src="js/story.js?v=0.16.0"></script>
-<script src="js/battle.js?v=0.16.0"></script>
-<script src="js/vadium.js?v=0.16.0"></script>
-<script src="js/singulis.js?v=0.16.0"></script>
-<script src="js/bosses.js?v=0.16.0"></script>
-<script src="js/finalboss.js?v=0.16.0"></script>
-<script src="js/story_full.js?v=0.16.0"></script>
-<script src="js/practice.js?v=0.16.0"></script>
-<script src="js/main.js?v=0.16.0"></script>
+<script src="js/core.js?v=0.17.0"></script>
+<script src="js/story.js?v=0.17.0"></script>
+<script src="js/battle.js?v=0.17.0"></script>
+<script src="js/vadium.js?v=0.17.0"></script>
+<script src="js/singulis.js?v=0.17.0"></script>
+<script src="js/bosses.js?v=0.17.0"></script>
+<script src="js/finalboss.js?v=0.17.0"></script>
+<script src="js/story_full.js?v=0.17.0"></script>
+<script src="js/practice.js?v=0.17.0"></script>
+<script src="js/main.js?v=0.17.0"></script>
 </body>
 </html>

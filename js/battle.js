@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.16.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.17.0
    js/battle.js — 전투 (3인칭 백뷰)
 
    게임 판정은 평면 좌표(px)로 계산하고, 그릴 때 S(=1/30)를 곱해 미터로 바꾼다.
@@ -251,15 +251,16 @@ function updatePlayer(dt){
   if(inp.swapP&&canHold(nextWeapon(P.active)))doSwap();
   if(inp.pickW>=0){const id=arsenalOf(P.active)[inp.pickW];if(canHold(id))doSwap(id);inp.pickW=-1;} // X + 숫자: 바로 그 무기
   wqUpdate();
-  if(singOn(P.active)){ // 싱귤리스: 등 뒤 두 에고 웨폰 — 짧게 Z = 기본, Z 누른 채 1/2 = 골라서 (각자 쿨타임)
+  if(egoPickOn(P.active)){ // 아르케·아나비오시를 든 동안: 등 뒤 두 에고 웨폰 — 짧게 Z = 기본, Z 누른 채 1/2 = 골라서 (각자 쿨타임)
     if(inp.pickZ>=0){const id=CH[P.active].weapons[inp.pickZ];if(zReady(id))doCall(id);else ftxt(P.x,P.y,WEAPONS[id].name+' — 준비 중','#c9b6ff',0,2.6);inp.pickZ=-1;inp.zqOpen=false;}
     if(inp.callP){const W=CH[P.active].weapons,first=W.includes(backOf(P.active))?backOf(P.active):W[0],id=zReady(first)?first:W.find(zReady);if(id)doCall(id);}
   }else if(inp.callP&&P.cdZ[P.active]<=0&&!B.egos.some(g=>g.owner===P.active))doCall();
   zqUpdate();
   /* R: 짧게 = 개인 궁극기, 0.5초 홀딩 = 링크 0 */
   if(inp.rCancel){inp.rCancel=false;P.rHold=-1;}
+  if(inp.awakeP){inp.awakeP=false;awakeAct();}
   if(inp.rPress){inp.rPress=false;P.rHold=0;}
-  // R 0.5초 홀딩: 링크 100% → 링크 0 (협동 스킬, 우선) / 아니면 궁극기 100% → 싱귤리스 개방 (js/singulis.js)
+  // R 0.5초 홀딩: 공명 = 링크 0 (링크 100%) 전용. 개인 권능 각성(아르케·아나비오시)은 V 키 → awakeAct (v0.17.0)
   if(inp.rDown&&P.rHold>=0){P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;rHoldAct();}}
   if(inp.rRel){inp.rRel=false;if(P.rHold>=0)P.rHold=(performance.now()-(inp.rT0||0))/1000;if(P.rHold>=.5){P.rHold=-1;rHoldAct();}if(P.rHold>=0&&singOn(P.active)){P.rHold=-1;singFinish(P.active);}if(P.rHold>=0){P.rHold=-1;if(P.ult[P.active]>=100&&!B.ucine&&!B.bigHalo)doUlt();else ftxt(P.x,P.y,B.ucine||B.bigHalo?'궁극기 발동 중':'궁극기 게이지 부족','#ffd27a',0,2.6);}}
 }
@@ -335,11 +336,16 @@ function doSwap(to){
   const c=KIT[nw].col;FX.ring(P.x*S,P.y*S,.2,1.4,c,.3);FX.burst(P.x*S,1.2,P.y*S,14,c,4,.4,.08);SFX.tag();
   ftxt(P.x,P.y,WEAPONS[nw].name,c,1,2.7);
 }
-function rHoldAct(){
+function rHoldAct(){ // R 홀딩 = 공명 (링크 0) 전용 (v0.17.0)
   if(singOn(P.active))return; // 개방 중 홀딩은 무시 (짧게 = 마무리)
-  if(P.link>=100)doLink();
-  else if(P.ult[P.active]>=100&&singAllowed())startSing();
-  else ftxt(P.x,P.y,P.ult[P.active]>=100?'아직 열리지 않은 힘입니다':'링크 게이지 부족','#c9b6ff',0,2.6);
+  if(P.link>=100)doLink();else ftxt(P.x,P.y,'링크 게이지 부족','#c9b6ff',0,2.6);
+}
+/* V (휴대폰: 각성 버튼) = 개인 권능 각성 — 개인 궁극기 100%면 아르케·아나비오시 개방, 개방 중이면 마무리 */
+function awakeAct(){
+  const k=P.active;
+  if(singOn(k)){singFinish(k);return;}
+  if(B.ucine||B.bigHalo||B.cine)return;
+  if(P.ult[k]>=100&&singAllowed())startSing();else ftxt(P.x,P.y,'개인 궁극기 게이지 부족 ('+Math.floor(P.ult[k])+'%)','#c9b6ff',0,2.6);
 }
 /* 에고 웨폰 선택 창 (싱귤리스 중) — PC: Z를 누르고 있으면 뜨고 1/2로 고른다 · 휴대폰: 호출 버튼을 길게 누르면 뜨고 눌러 고른다 */
 function zqBuild(){
@@ -350,7 +356,7 @@ function zqBuild(){
   el.querySelectorAll('.wqi').forEach(b=>b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();inp.pickZ=+b.dataset.i;});
 }
 function zqUpdate(){
-  const el=$('zq');if(!el)return;const now=performance.now(),s=singOn(P.active);
+  const el=$('zq');if(!el)return;const now=performance.now(),s=egoPickOn(P.active);
   if(s&&inp.zHeld&&!inp.zLong&&now-inp.zT0>350){inp.zLong=true;inp.zqOpen=true;}
   if(!s)inp.zqOpen=false;
   const open=s&&((inp.zDown&&now-inp.zT0>200)||inp.zqOpen);
@@ -378,7 +384,7 @@ function wqUpdate(){
 const EGO_T={out:.25,form:.18,atk:.6,back:.3};
 function zReady(id){return !!id&&(P.cdZw[id]||0)<=0&&!B.egos.some(g=>g.id===id);}
 function doCall(pick){
-  const k=P.active,id=pick||backOf(k),K=KIT[id];if(pick&&singOn(k))P.cdZw[id]=K.call.cd;else P.cdZ[k]=K.call.cd;setPose('cast',.3);
+  const k=P.active,id=pick||backOf(k),K=KIT[id];if(pick&&egoPickOn(k))P.cdZw[id]=K.call.cd;else P.cdZ[k]=K.call.cd;setPose('cast',.3);
   const tg=nearestEnemy(P.x,P.y,420);const ang=tg?angTo(P,tg):P.face;
   const tx=tg?tg.x-Math.cos(ang)*(tg.r+40):P.x+Math.cos(ang)*150,ty=tg?tg.y-Math.sin(ang)*(tg.r+40):P.y+Math.sin(ang)*150;
   const eg={id,owner:k,t:0,ang,x:P.x,y:P.y,tx:clamp(tx,30,B.w-30),ty:clamp(ty,30,B.h-30),tg,fired:false};
@@ -1031,7 +1037,7 @@ function updateHud(){
   setT(U('pnB').lastChild,P.hp[o]>0?Math.ceil(P.hp[o])+'':'전투 불능');
   setW('hpA',P.hp[a]/CH[a].maxhp);setW('hpB',P.hp[o]/CH[o].maxhp);setW('lk',P.link/100);
   setT(U('lkT'),Math.floor(P.link)+'%');setC(U('lk'),'full',P.link>=100);setW('ul',P.ult[a]/100);setT(U('ulT'),Math.floor(P.ult[a])+'%');setC(U('ul'),'full',P.ult[a]>=100);
-  setC(U('bR'),'full',P.ult[a]>=100);setC(U('bR'),'lfull',P.link>=100);setC(U('bR'),'hold',P.rHold>=.15);
+  setC(U('bR'),'full',P.ult[a]>=100);setC(U('bR'),'lfull',P.link>=100);setC(U('bR'),'hold',P.rHold>=.15);setC(U('bV'),'rdy',P.ult[a]>=100||singOn(a));
   cdShow('cdQ',P.cdQ[a]);cdShow('cdE',P.cdE[a]);cdShow('cdZ',P.cdZ[a]);
   const tc=U('cdT'),blocked=P.hp[o]<=0;setC(tc,'hide',P.tagCd<=0&&!blocked);if(blocked)setT(tc,'✕');else if(P.tagCd>0)setT(tc,Math.ceil(P.tagCd)+'');
   setC(U('bAtk'),'charge',P.holdT>=0.15);setC(U('bJump'),'air',P.hz>8);

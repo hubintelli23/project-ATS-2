@@ -384,3 +384,6 @@ body.touch .pk{display:none}
 #mq{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:5px;width:280px;max-height:86vh;overflow-y:auto;padding:10px;border:1px solid rgba(255,210,122,.45);border-radius:12px;background:rgba(14,10,4,.86);pointer-events:auto}
 #mq .pmt{font-weight:900;color:#ffd27a;letter-spacing:.1em;font-size:13px;text-align:left}#mq .pmt small{display:block;font-weight:500;color:#c9b88a;letter-spacing:0;font-size:11px}
 #mq .pm{text-align:left;font-size:12px;padding:5px 9px}#mq .pm.dim{opacity:.5}
+/* v0.17.0 — 각성(V) 버튼 */
+#bV{width:46px;height:46px;right:160px;bottom:146px;border-color:rgba(201,182,255,.7);color:#e6dcff;font-size:12px}
+#bV.rdy{box-shadow:0 0 14px #b48cff;border-color:#e0d0ff}
