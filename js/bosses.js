@@ -268,8 +268,8 @@ function buildBossSel(){
   for(const id in FINAL_BOSSES){const f=FINAL_BOSSES[id];
     h+=`<button class="btn${f.ready?'':' lock'}" data-f="${id}"${f.ready?'':' disabled'}><span style="color:${f.col}">${f.name}</span> · ${f.title}<small>${f.kind} · ${f.ready?f.desc:'준비 중 — '+f.desc}</small></button>`;}
   h+='</div>';L.innerHTML=h;
-  L.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{SFX.ui();show('bossSel',false);show('title',false);startBattle(b.dataset.b);});
-  L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=b.dataset.f;if(!FINAL_BOSSES[id].ready)return;SFX.ui();show('bossSel',false);show('title',false);startBattle(id);});
+  L.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{SFX.ui();show('bossSel',false);show('title',false);BATTLE_CH=null;startBattle(b.dataset.b);});
+  L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=b.dataset.f;if(!FINAL_BOSSES[id].ready)return;SFX.ui();show('bossSel',false);show('title',false);BATTLE_CH=null;startBattle(id);});
   bsMasterUI();
 }
 function bsMasterUI(){const on=SAVE.master.on;$('bsMOn').textContent='마스터 모드: '+(on?'켜짐':'꺼짐');$('bsMOn').classList.toggle('gold',on);show('bsMSet',on);}

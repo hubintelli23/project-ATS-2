@@ -345,7 +345,8 @@ function awakeAct(){
   const k=P.active;
   if(singOn(k)){singFinish(k);return;}
   if(B.ucine||B.bigHalo||B.cine)return;
-  if(P.ult[k]>=100&&singAllowed())startSing();else ftxt(P.x,P.y,'개인 궁극기 게이지 부족 ('+Math.floor(P.ult[k])+'%)','#c9b6ff',0,2.6);
+  if(!singAllowed()){ftxt(P.x,P.y,'3막 각성 이후에 열리는 힘입니다','#c9b6ff',0,2.6);return;}
+  if(P.ult[k]>=100)startSing();else ftxt(P.x,P.y,'개인 궁극기 게이지 부족 ('+Math.floor(P.ult[k])+'%)','#c9b6ff',0,2.6);
 }
 /* 에고 웨폰 선택 창 (싱귤리스 중) — PC: Z를 누르고 있으면 뜨고 1/2로 고른다 · 휴대폰: 호출 버튼을 길게 누르면 뜨고 눌러 고른다 */
 function zqBuild(){

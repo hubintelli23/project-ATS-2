@@ -1,5 +1,5 @@
 /* ==================================================================
-   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.17.0
+   액팅 소울 : 0 — 신들의 종언 (시즌 2 체험판)  v0.19.0
    js/core.js — 화면 크기, 저장, 효과음, 입력(통일 조작 체계)
 
    통일 조작 체계 (PC)
@@ -11,7 +11,7 @@
    마스터 모드: F2 또는 ` 키로 켜기/끄기
    ================================================================== */
 'use strict';
-const VERSION='v0.17.0';
+const VERSION='v0.22.1';
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -116,6 +116,7 @@ const GS={mode:'title',t:0,bg:'title',paused:false,locked:false,map:false,view:n
 const KEYACT={ShiftLeft:'dodge',ShiftRight:'dodge',KeyQ:'q',KeyE:'e',Tab:'tag',Space:'jump',KeyF:'f',KeyZ:'call',KeyV:'awake'}; // X(무기)는 아래에서 따로 — 짧게 누르면 다음 무기, X + 숫자는 바로 그 무기
 window.addEventListener('keydown',e=>{
   audioInit();
+  if(e.code==='F1'){e.preventDefault();if(!e.repeat)document.body.classList.toggle('keys');return;} // 조작키 안내 펼치기/접기
   if(e.code==='F2'||e.code==='Backquote'){e.preventDefault();if(!e.repeat){if(GS.mode==='battle'&&!GS.paused)toggleMQ();else toggleMasterMode();}return;} // 전투 중: 마스터 빠른 창 (멈추지 않음)
   if(e.code==='Tab'||(e.code==='Space'&&GS.mode==='battle'))e.preventDefault();
   if(e.repeat)return;

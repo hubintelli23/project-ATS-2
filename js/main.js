@@ -5,11 +5,11 @@
 'use strict';
 /* 파일 점검 — GitHub에 일부 파일만 올렸을 때 무엇이 빠졌는지 타이틀 화면에 알려 준다 */
 (function fileCheck(){
-  // [파일, 이 파일이 최신(v0.17.0)이면 있어야 하는 것]
+  // [파일, 이 파일이 최신(v0.22.1)이면 있어야 하는 것]
   const NEED=[['assets/images.js',"applyEdenArt"],['assets/weapons.js',"WEAPONS.negScythe"],['assets/avatars.js',"AVATARS.nelitas"],
-    ['assets/effects.js','FX'],['assets/halos.js','HALOS'],['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS.kenoba'],['assets/vnbg.js','VNBG.kenoba'],
-    ['js/core.js',"VERSION==='v0.17.0'"],['js/story.js',"STORY_VER==='v0.15.1'"],['js/story_full.js',"RAW_FULL[21]"],['js/battle.js','awakeAct'],['js/vadium.js','ultName'],
-    ['js/singulis.js',"egoPickOn"],['js/bosses.js','dbPress'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','pracToggle']];
+    ['assets/effects.js','FX'],['assets/halos.js','HALOS'],['assets/items.js','ITEMS'],['assets/backgrounds.js','BACKGROUNDS.kenoba'],['assets/vnbg.js','VNBG.nightsky'],
+    ['js/core.js',"VERSION==='v0.22.1'"],['js/story.js',"STORY_VER==='v0.22.1'"],['js/story_full.js',"RAW_FULL[21]"],['js/battle.js','awakeAct'],['js/vadium.js','ultName'],
+    ['js/singulis.js',"singAllowed&&BATTLE_CH!==undefined"],['js/bosses.js','dbPress'],['js/finalboss.js','FINAL_BOSSES'],['js/practice.js','pracToggle']];
   const miss=[];for(const [f,g] of NEED){let ok=false;try{ok=!!eval(g);}catch(e){}if(!ok)miss.push(f);}
   window.__fileMiss=miss;showFileErr();
 })();
@@ -50,5 +50,6 @@ addEventListener('error',e=>{if(e.filename)setTimeout(showFileErr,0);});
   }
   requestAnimationFrame(frame);
 })();
+titleRefresh(); // 저장된 진행이 있으면 '이어하기' 표시
 /* 테스트·디버그용 접근점 */
 window.ASDBG={GS,get B(){return B},get P(){return P},inp,startBattle,startChapter,nextStep,skipToAction,run,SAVE,R3,STAGE};

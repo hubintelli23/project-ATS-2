@@ -31,7 +31,10 @@ const ownerOfSing=id=>id==='arche'?'eden':id==='anabiosi'?'nesis':null;
 /* 싱귤리스를 들면 파트너 둘 다 등 뒤 */
 /* 등 뒤 무기 (v0.17.0): 에고 웨폰 둘 중 하나를 들면 다른 하나만, 그 밖의 무기(바디움·아르케·아나비오시 등)를 들면 두 자루 모두 */
 function backFor(k,held){return CH[k].weapons.includes(held)?P.back[k]:CH[k].weapons;}
-function singAllowed(){return true;} // v0.15.0: 개인 궁극기 게이지가 가득 차면 모든 전투에서 개방 가능
+/* v0.22.1: 아르케·아나비오시는 3막(각성)부터 평소 전투에서도 개방 가능. 마스터 모드면 언제나 가능
+   BATTLE_CH = 대본에서 시작한 전투의 막 번호 (보스전·연습장 등 대본 밖 전투는 null → 3막을 열었는지로 판단) */
+let BATTLE_CH=null;
+function singAllowed(){if(SAVE.master&&SAVE.master.on)return true;return BATTLE_CH==null?SAVE.unlocked>=3:BATTLE_CH>=3;}
 function singOn(k){return !!(B&&B.sing&&B.sing[k]);}
 /* Z 홀드로 두 에고 웨폰 중 골라 소환하는 상태 (v0.17.0): 에고 웨폰이 아닌 무기를 들고 있을 때 (두 자루 모두 등 뒤) */
 function egoPickOn(k){return singOn(k)||(!!B&&typeof heldOf==='function'&&!CH[k].weapons.includes(heldOf(k)));}

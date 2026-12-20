@@ -32,7 +32,7 @@ BATTLES.practice={arena:'chamber',w:1400,h:1100,allies:[],obj:'연습장 — 시
 const PRAC={on:false,opt:{},load:{eden:['sentia','sensus'],nesis:['eruptio','klausroom']},dmg:[],total:0,max:0,uiT:0};
 const PRAC_OPTS=[['nocd','쿨타임 무제한'],['ultinf','궁극기 게이지 무한'],['linkinf','링크 게이지 무한'],['god','체력 무한 (무적)'],['dmg','공격력 10배'],['hitbox','타격 범위 보기']];
 const DEF_WEAPONS={eden:['sentia','sensus'],nesis:['eruptio','klausroom']}; // 파트너 에고 웨폰
-function startPractice(){PRAC.on=true;document.body.classList.add('prac');startBattle('practice');}
+function startPractice(){PRAC.on=true;document.body.classList.add('prac');BATTLE_CH=null;startBattle('practice');}
 function endPractice(){PRAC.on=false;show('prac',false);document.body.classList.remove('prac');CH.eden.weapons=DEF_WEAPONS.eden.slice();CH.nesis.weapons=DEF_WEAPONS.nesis.slice();}
 /* 손 무기 · 등(호출) 파트너 바꾸기 (연습장) — 전투 중에는 X 키로 차례로 바뀐다 */
 function applyLoadout(k,held,back){
