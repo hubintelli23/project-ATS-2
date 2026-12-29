@@ -225,35 +225,36 @@ WEAPONS.arche={name:'아르케',owner:'이든',desc:'보이드셰이드가 부�
    아나비오시 (v0.9.11) — 네시스의 최종 무기 · 싱귤리스(Singulis) · 흡융의 검
    죽은 시간을 강제로 이어 붙여 기괴한 생명을 구현하는 검 — 오직 한 사람을 위한 부활의 제단.
    고유 심볼: 레수렉티오(Resurrectio) — 죽은 시간의 제단
+   v0.22.2: 대검 → 한손검 (길이 1.05, 폭 .115 · 쥐는 각도·등 위치·공격 동작은 클라우스룸과 같다)
    외형: 서로 겹쳐 불완전하게 이어진 검신 · 봉합선 · 균열 · 가운데 불완전한 생명의 핵 ·
          제단 기둥 모양 손잡이 · 좌우 비대칭
    색: 검붉은색 · 어두운 자홍색 (주) / 잿빛 · 창백한 백색 (보조)
    ================================================================== */
 WEAPONS.anabiosi={name:'아나비오시',owner:'네시스',desc:'네시스의 최종 무기, 싱귤리스 · 흡융의 검. 죽은 시간을 이어 붙이는 부활의 제단.',
-  trail:'#d0306a',rest:[2.55,0,0.2],kind:'great',back:{p:[.12,.74,-.2],r:[.12,0,-.38]},
+  trail:'#d0306a',rest:[-0.5,0,0.15],kind:'dual',back:{p:[.14,.7,-.17],r:[.15,0,-.5]},
   build(){
-    const L=1.45;
+    const L=1.05;
     const h=Node(MESH.get('w_ana_b',()=>{
       // 겹쳐 이어 붙인 검신 세 조각 (조금씩 어긋나게) — 비대칭
-      const g=GEO.merge(bladeGeo(L*.42,.24,.05,'#5a0c22','#5a0c22').tr(0,-.02,0),
-        bladeGeo(L*.42,.22,.05,'#6a1440','#6a1440').tr(.025,-L*.36,.004).rz(.03),
-        bladeGeo(L*.38,.2,.05,'#4a0a1c','#8a8590').tr(-.02,-L*.66,.008).rz(-.04));
+      const g=GEO.merge(bladeGeo(L*.42,.115,.026,'#5a0c22','#5a0c22').tr(0,-.02,0),
+        bladeGeo(L*.42,.105,.026,'#6a1440','#6a1440').tr(.012,-L*.36,.003).rz(.015),
+        bladeGeo(L*.38,.095,.026,'#4a0a1c','#8a8590').tr(-.01,-L*.66,.006).rz(-.02));
       // 봉합선 (창백한 백색 실밥)
-      for(let k=0;k<9;k++){const y=-.2-k*.13;g.add(GEO.box(.2,.012,.056,'#ece8f0').rz((k%2?.5:-.5)).tr(0,y,0));}
+      for(let k=0;k<9;k++){const y=-.14-k*.095;g.add(GEO.box(.095,.009,.036,'#ece8f0').rz((k%2?.5:-.5)).tr(0,y,0));}
       // 균열 (잿빛 틈)
-      g.add(GEO.box(.012,.3,.058,'#8a8590').rz(.4).tr(.07,-.45,0));g.add(GEO.box(.01,.22,.058,'#8a8590').rz(-.6).tr(-.06,-.9,0));
+      g.add(GEO.box(.008,.16,.037,'#8a8590').rz(.25).tr(.03,-.33,0));g.add(GEO.box(.007,.12,.037,'#8a8590').rz(-.35).tr(-.025,-.65,0));
       // 비대칭 가시 (한쪽만)
-      for(let k=0;k<4;k++)g.add(GEO.cone(.03,.12+k*.02,4,'#3a0a18').rz(-Math.PI/2+.2).tr(.15,-.3-k*.22,0));
-      g.add(GEO.box(.06,.16,.05,'#6a1440').rz(-.3).tr(-.14,-.55,0));
+      for(let k=0;k<4;k++)g.add(GEO.cone(.016,.06+k*.01,4,'#3a0a18').rz(-Math.PI/2+.2).tr(.07,-.22-k*.16,0));
+      g.add(GEO.box(.03,.1,.026,'#6a1440').rz(-.3).tr(-.065,-.4,0));
       // 제단 기둥 손잡이 (층층이 받침) + 잿빛 가드 (좌우 다른 모양)
-      g.add(GEO.box(.055,.36,.055,'#3a3440').tr(0,.2,0));
-      for(let k=0;k<3;k++)g.add(GEO.box(.09-k*.012,.025,.09-k*.012,'#8a8590').tr(0,.05+k*.13,0));
-      g.add(GEO.box(.1,.12,.1,'#5a0c22').tr(0,.42,0));g.add(GEO.oct(.04,'#ece8f0').tr(0,.52,0));
-      g.add(GEO.box(.24,.07,.09,'#5a5560').tr(.06,0,0));g.add(GEO.cone(.035,.2,5,'#5a5560').rz(1.3).tr(-.13,.05,0));g.add(GEO.cone(.03,.14,5,'#5a5560').rz(-1.0).tr(.24,.06,0));
+      g.add(GEO.box(.04,.22,.04,'#3a3440').tr(0,.12,0));
+      for(let k=0;k<3;k++)g.add(GEO.box(.062-k*.008,.016,.062-k*.008,'#8a8590').tr(0,.035+k*.08,0));
+      g.add(GEO.box(.06,.06,.06,'#5a0c22').tr(0,.25,0));g.add(GEO.oct(.026,'#ece8f0').tr(0,.3,0));
+      g.add(GEO.box(.15,.045,.06,'#5a5560').tr(.03,0,0));g.add(GEO.cone(.024,.13,5,'#5a5560').rz(1.3).tr(-.08,.03,0));g.add(GEO.cone(.02,.09,5,'#5a5560').rz(-1.0).tr(.14,.035,0));
       return g;}));
     // 생명의 핵 (맥동) · 균열 사이 빛
-    addTo(h,Node(MESH.get('w_ana_core',()=>GEO.sph(.06,12,'#ffffff')),{mode:2,tint:hex('#ff3a8a').concat(.8)}),[.01,-.36,0]);
-    addTo(h,Node(MESH.get('w_ana_g',()=>{const g=new Geo();for(let k=0;k<9;k++)g.add(GEO.box(.2,.016,.06,'#ffffff').rz((k%2?.5:-.5)).tr(0,-.2-k*.13,0));g.add(GEO.box(.016,.3,.06,'#ffffff').rz(.4).tr(.07,-.45,0));return g;}),{mode:2,tint:hex('#d0306a').concat(.35)}));
+    addTo(h,Node(MESH.get('w_ana_core',()=>GEO.sph(.036,12,'#ffffff')),{mode:2,tint:hex('#ff3a8a').concat(.8)}),[.005,-.27,0]);
+    addTo(h,Node(MESH.get('w_ana_g',()=>{const g=new Geo();for(let k=0;k<9;k++)g.add(GEO.box(.095,.012,.04,'#ffffff').rz((k%2?.5:-.5)).tr(0,-.14-k*.095,0));g.add(GEO.box(.011,.16,.04,'#ffffff').rz(.25).tr(.03,-.33,0));return g;}),{mode:2,tint:hex('#d0306a').concat(.35)}));
     return h;},
   update(n,t){const c=n.ch[0],g=n.ch[1],b=.5+.5*Math.sin(t*2.6)*Math.sin(t*1.1); // 불규칙한 심장 박동
     if(c){c.tint[3]=.45+.45*b;c.s[0]=c.s[1]=c.s[2]=.85+.3*b;}if(g)g.tint[3]=.2+.25*b;}};
